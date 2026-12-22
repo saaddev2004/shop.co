@@ -1,133 +1,121 @@
-# CodeSentinel AI
+# Shop.co
 
-A GitHub App that reviews pull requests and posts feedback on the lines that changed. It flags potential bugs, security concerns, and style issues, then saves the findings for later review in a Next.js dashboard.
+A full-stack clothing store with a React storefront and an admin dashboard. Shoppers can choose a size and color, manage their cart, and check out as guests. Store managers can update stock by color, publish products, and track orders.
 
-[Review example](#review-example) · [Architecture](#architecture) · [Local setup](#local-setup) · [Verification](#verification)
+[Live store](https://shopco-pi-one.vercel.app/) · [Browse products](https://shopco-pi-one.vercel.app/shop) · [Screenshots](#screenshots) · [Local setup](#local-setup) · [Manual checks](#manual-checks)
 
-## Review example
+| [Storefront](docs/screenshots/home-page.png) | [Admin dashboard](docs/screenshots/admin-dashboard-dark.png) |
+| --- | --- |
+| ![Shop.co home page and product collections](docs/screenshots/home-page.png) | ![Admin dashboard with store metrics](docs/screenshots/admin-dashboard-dark.png) |
 
-Suppose a pull request changes `pricing.py` and `cart.py`. A reviewer might see this comment on an added line in `pricing.py`.
+## From product selection to fulfillment
 
-```python
-average_price = total / len(items)
-```
+1. **Choose a variant.** Shoppers search the catalog, select a color to see its image gallery, and choose a size. Each product tracks stock by color.
+2. **Place an order.** Guests can check out without registering. When a shopper signs in, the order is linked to their account.
+3. **Preserve order details.** Each order stores a snapshot of the purchased items so later catalog edits do not rewrite the original order.
+4. **Manage fulfillment.** An administrator can review pending orders, update shipping status, and manage cancellations.
 
-> **Logic · High**  
-> If the cart is empty, this line divides by zero. Handle the empty cart before calculating the average. Add a test that covers an empty list.
+> **Payment scope**  
+> Checkout records the selected payment method, either cash on delivery or card. The app has no payment gateway and does not charge cards.
 
-This is an illustrative comment. The exact wording and severity depend on the model.
+## Screenshots
 
-If the next commit changes only `cart.py`, CodeSentinel can skip the unchanged `pricing.py` diff. It stores a hash of each reviewed file diff in PostgreSQL, so a backend restart does not erase that record.
+Open a link to view the full image. The [screenshot folder](docs/screenshots) contains the complete gallery.
 
-[View the duplicate review implementation](https://github.com/saaddev2004/codesentinel-ai/commit/965f8221db52fe38d8846b7b02be1b668f7e5ab9)
+| Workflow | Screens |
+| --- | --- |
+| Shopping | [Search](docs/screenshots/search-feature.png) · [Product details](docs/screenshots/product-details.png) · [Cart](docs/screenshots/cart-page.png) |
+| Checkout | [Checkout form](docs/screenshots/checkout-page.png) · [Order confirmation](docs/screenshots/order-confirmation.png) |
+| Catalog management | [Inventory](docs/screenshots/admin-inventory.png) · [Add a product](docs/screenshots/admin-launch-product.png) |
+| Store operations | [Orders](docs/screenshots/admin-orders.png) · [Analytics](docs/screenshots/admin-analytics.png) · [Settings](docs/screenshots/admin-settings.png) |
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    A["Pull request opened or updated"] --> B["FastAPI verifies the webhook and fetches file diffs"]
-    B --> C{"File diff already reviewed?"}
-    C -->|Yes| D["Skip this file"]
-    C -->|No| E["Groq analyzes the diff"]
-    E --> F["Inline GitHub feedback"]
-    E --> G["PostgreSQL review history"]
-    G --> H["Next.js dashboard"]
-```
+The [React frontend](frontend) calls the [Express API](backend). Customers and administrators use the same catalog and order data. The API checks the user's role before permitting administrative changes.
 
-| Component | Tools | Responsibility |
+| Layer | Technology | Responsibilities |
 | --- | --- | --- |
-| [API](apps/api) | Python, FastAPI, Uvicorn, httpx | Receive pull request events and fetch the changed files. |
-| GitHub integration | GitHub App, PyJWT | Verify webhook signatures and authenticate with short-lived installation tokens. |
-| Review engine | Groq API | Return structured findings with a line number, category, severity, and message. |
-| Storage | PostgreSQL, SQLAlchemy, asyncpg | Persist reviews, findings, and file diff hashes. |
-| [Dashboard](apps/web) | Next.js, TypeScript, Tailwind CSS | Browse past reviews and inspect individual findings. |
+| Client | React, React Router, Tailwind CSS, Axios | Storefront, cart, checkout, and admin views |
+| API | Node.js, Express | Product queries, order processing, reviews, and store settings |
+| Authentication | JWT, HttpOnly cookies | Account sessions and role checks |
+| Database | MongoDB, Mongoose | Users, products, orders, reviews, and settings |
 
-If GitHub rejects an inline comment, the fallback identifies the file and line in the comment text. A maintainer should verify each finding before acting on it.
+A compound unique index on user and product IDs limits each customer to one review per product.
 
 ## Local setup
 
-Use Python 3.11 or later, a Node.js version compatible with [the web app](apps/web/package.json), npm, PostgreSQL, a [Groq API key](https://console.groq.com/), and a GitHub App. A local tunnel such as ngrok lets GitHub deliver webhooks to the development server.
-
-> **Code privacy**  
-> The review service sends file diffs to Groq. Start with a test repository containing non-sensitive code. Keep your app's private key, API keys, and environment files out of Git.
+Use Git, Node.js 18 or later, npm, and a local MongoDB server or MongoDB Atlas database.
 
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/saaddev2004/codesentinel-ai.git
-cd codesentinel-ai/apps/api
-python -m venv .venv
+git clone https://github.com/saaddev2004/shop.co.git
+cd shop.co
+npm --prefix backend install
+npm --prefix frontend install
 ```
 
-Activate the environment for your shell.
+### 2. Configure the API
 
-| Shell | Command |
-| --- | --- |
-| Windows PowerShell | `.\.venv\Scripts\Activate.ps1` |
-| Windows Command Prompt | `.venv\Scripts\activate.bat` |
-| macOS or Linux | `source .venv/bin/activate` |
-
-Install the API dependencies in the active environment.
-
-```bash
-python -m pip install fastapi uvicorn python-dotenv httpx pyjwt cryptography groq asyncpg sqlalchemy
-```
-
-### 2. Configure the GitHub App
-
-Subscribe to **Pull request** events and grant the app access to read repository contents and write pull request comments. Install it on your test repository. Save the generated private key outside the repository.
-
-Create `apps/api/.env` and replace the placeholders with your own values. Use the same webhook secret in the GitHub App settings.
+Create `backend/.env`. Replace the example values before starting the server. Keep the file out of version control.
 
 ```dotenv
-GITHUB_WEBHOOK_SECRET=replace_with_webhook_secret
-GITHUB_APP_ID=replace_with_app_id
-GITHUB_CLIENT_ID=replace_with_client_id
-GITHUB_PRIVATE_KEY_PATH=/absolute/path/to/github-app.pem
-GROQ_API_KEY=replace_with_groq_key
-DATABASE_URL=replace_with_postgresql_connection_string
+PORT=5000
+NODE_ENV=development
+MONGO_URI=mongodb://127.0.0.1:27017/shopco_db
+JWT_SECRET=replace_with_a_long_random_secret
+JWT_EXPIRE=7d
+CLIENT_URL=http://localhost:3000
+ADMIN_EMAIL=replace_with_your_test_admin_email
+ADMIN_PASSWORD=replace_with_a_unique_test_password
 ```
 
-### 3. Start the services
+For MongoDB Atlas, replace `MONGO_URI` with the connection string for your development database.
 
-In the API terminal, run the following command from `apps/api`.
+### 3. Start the app
+
+Run these commands in separate terminals, both starting at the repository root.
+
+**API**
 
 ```bash
-python -m uvicorn main:app --reload --port 8000
+npm --prefix backend run dev
 ```
 
-In a second terminal, start the tunnel.
+**Storefront**
 
 ```bash
-ngrok http 8000
+npm --prefix frontend start
 ```
 
-Set the GitHub App's webhook URL to the tunnel's HTTPS forwarding address followed by `/webhook/github`. Update the URL whenever the tunnel address changes.
+Open [localhost:3000](http://localhost:3000). To check the catalog API separately, open [localhost:5000/api/products](http://localhost:5000/api/products).
 
-In a third terminal, start the dashboard from the repository root.
+### 4. Create a local administrator (optional)
+
+Check that `MONGO_URI` points to your development database. This script creates or promotes the account specified in `backend/.env`.
 
 ```bash
-cd apps/web
-npm install
-npm run dev
+cd backend
+node seedAdmin.js
 ```
 
-Open the address printed by Next.js, usually [localhost:3000](http://localhost:3000).
+If the local catalog is empty, sign in as the administrator and add a test product with two colors and different stock quantities.
 
-## Verification
+## Manual checks
 
-Use a test pull request to check the integration end to end.
+Use a local test database for these checks.
 
-1. Open a pull request that changes two small source files. Check the GitHub App's recent deliveries for the `pull_request` event.
-2. Inspect the dashboard for the new review. If the model reports a finding, check the pull request for the corresponding comment.
-3. Push another commit that changes only one file. Inspect the API logs or review records to confirm that the unchanged diff did not trigger another model request.
-
-## Roadmap
-
-- Set a token budget for each pull request.
-- Support repository-specific paths to exclude from review.
-- Offer suggested changes that maintainers can apply directly on GitHub.
+| Scenario | Expected result |
+| --- | --- |
+| Switch between two product colors | The selected gallery and available stock correspond to the chosen color. |
+| Place a guest order | The confirmation page opens without requiring an account. |
+| Place an order while signed in | The order appears in the shopper's order history. |
+| Change the product price after placing an order | The existing order retains the original price. |
+| Attempt a second review for the same product and account | The app prevents a duplicate review. |
+| Update an order as an administrator | The saved status remains visible after refreshing the order list. |
 
 ## License
 
-[MIT](https://opensource.org/licenses/MIT) · Built by [Muhammad Saad](https://github.com/saaddev2004)
+The [backend package](backend/package.json) declares the ISC license.
+
+Built by [Muhammad Saad](https://github.com/saaddev2004) · [View repository](https://github.com/saaddev2004/shop.co)
