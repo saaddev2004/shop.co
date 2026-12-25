@@ -1,4 +1,4 @@
-import { FiMenu, FiChevronRight } from "react-icons/fi";
+import { FiMenu, FiChevronRight, FiCalendar } from "react-icons/fi";
 import { Theme } from "../../../components/Shared";
 import { tabs } from "./AdminSidebar";
 export default function AdminHeader({
@@ -24,6 +24,7 @@ export default function AdminHeader({
       </div>
       <div>
         <time>
+          <FiCalendar />
           {new Date().toLocaleDateString("en-GB", {
             weekday: "short",
             day: "numeric",

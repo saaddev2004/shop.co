@@ -18,7 +18,8 @@ export default function AdminDashboard() {
   const { products, deleteProduct, failed } = useProducts(),
     { orders, error } = useOrders(),
     { logout } = useAuth();
-  const [activeTab, setActiveTab] = useState("overview"),
+  const [initial, selectOrders] = useState({ status: "", id: null });
+  const [activeTab, switchTab] = useState("overview"),
     [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [editing, edit] = useState(null),
     [remove, ask] = useState(null),
@@ -42,6 +43,14 @@ export default function AdminDashboard() {
     return () => window.removeEventListener("keydown", escape);
   }, []);
   const resetForm = () => edit(null);
+  function showOrders(status = "", id = null) {
+    selectOrders({ status, id });
+    switchTab("orders");
+  }
+  function setActiveTab(tab) {
+    if (tab === "orders") showOrders();
+    else switchTab(tab);
+  }
   const tabs = { activeTab, setActiveTab, resetForm, isSidebarOpen, setIsSidebarOpen };
   const messages = { setSuccess, setSuccessMsg };
   function notify(message) {
@@ -59,7 +68,10 @@ export default function AdminDashboard() {
     } else warn("Could not remove this product.");
   }
   return (
-    <div className="studio" style={{ "--art": "url(/look/15.webp)" }}>
+    <div
+      className="studio"
+      style={{ "--landscape": "url(/atelier/highland.webp)", "--art": "url(/atelier/field-0.webp)" }}
+    >
       {isSidebarOpen && (
         <button className="scrim" aria-label="Dismiss menu" onClick={() => setIsSidebarOpen(false)} />
       )}
@@ -75,7 +87,7 @@ export default function AdminDashboard() {
           {(failed || error) && (
             <p role="alert">Some store data could not load. Refresh before relying on these totals.</p>
           )}
-          {activeTab === "overview" && <OverviewTab {...tabs} />}
+          {activeTab === "overview" && <OverviewTab {...tabs} showOrders={showOrders} />}
           {activeTab === "products" && (
             <ProductsTab
               {...tabs}
@@ -100,7 +112,7 @@ export default function AdminDashboard() {
               notify={notify}
             />
           )}
-          {activeTab === "orders" && <OrdersTab {...messages} />}
+          {activeTab === "orders" && <OrdersTab {...messages} initial={initial} />}
           {activeTab === "analytics" && <AnalyticsTab />}
           {activeTab === "settings" && <SettingsTab {...messages} />}
         </div>

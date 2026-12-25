@@ -35,11 +35,12 @@ export default function Footer() {
           <FiArrowUp />
         </button>
       </div>
-      <svg viewBox="0 0 1000 172" aria-label={settings.storeName} role="img">
-        <text x="0" y="157" textLength="1000" lengthAdjust="spacingAndGlyphs">
-          {settings.storeName.toUpperCase()}
-        </text>
-      </svg>
+      <div
+        className="signature"
+        style={{ fontSize: 134 / Math.max(settings.storeName.length, 9) + "vw" }}
+      >
+        {settings.storeName}
+      </div>
       <div className="between">
         <span>
           © {new Date().getFullYear()} {settings.storeName}

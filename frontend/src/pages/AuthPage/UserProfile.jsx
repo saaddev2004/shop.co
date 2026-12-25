@@ -1,3 +1,4 @@
+import Fulfilment from "../../components/Fulfilment";
 import { Link, Navigate } from "react-router-dom";
 import { FiArrowUpRight, FiLogOut } from "react-icons/fi";
 import { useAuth } from "../../Context/AuthContext";
@@ -10,15 +11,13 @@ export default function Profile() {
     { money } = useSettings();
   if (loading) return <div className="zero">Loading account…</div>;
   if (!user) return <Navigate to="/auth" replace />;
-  const mine = isAdminAuthenticated
-    ? orders.filter((o) => o.user?._id === user.id && o.email === user.email)
-    : orders;
+  const mine = isAdminAuthenticated ? orders.filter((o) => (o.user?._id || o.user) === user.id) : orders;
   return (
     <main className="wrap shopping">
       <h1>My account</h1>
       <div className="account-grid">
         <aside>
-          <img src="/look/14.webp" alt="" />
+          <img src="/atelier/field-3.webp" alt="" />
           <h2>{user.name}</h2>
           <p>{user.email}</p>
           <Link className="between" to="/shop?saved=1">
@@ -43,6 +42,7 @@ export default function Profile() {
                 <summary>
                   {o.id} · {o.status} <b>{money(o.total)}</b>
                 </summary>
+                <Fulfilment status={o.status} />
                 <p>
                   {new Date(o.createdAt).toLocaleDateString()} · {o.city} · {o.paymentMethod}
                 </p>

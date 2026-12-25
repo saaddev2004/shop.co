@@ -1,9 +1,11 @@
-import "@fontsource-variable/dm-sans/index.css";
-import "@fontsource/anton/latin-400.css";
+import "@fontsource-variable/newsreader/standard.css";
+import "@fontsource-variable/newsreader/standard-italic.css";
+import "@fontsource-variable/manrope/index.css";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import "./atelier.css";
 
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(

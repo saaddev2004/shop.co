@@ -140,10 +140,7 @@ export default function EditorTab({ product: p, exit, notify }) {
   return (
     <>
       <div className="studio-title between">
-        <h1>
-          {p ? "Edit product" : "Add product"}
-          <span>.</span>
-        </h1>
+        <h1>{p ? "Edit product" : "Add product"}</h1>
         <button className="text-btn" onClick={exit}>
           <FiArrowLeft /> Inventory
         </button>

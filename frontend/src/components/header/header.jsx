@@ -18,6 +18,39 @@ import { useSettings } from "../../Context/SettingsContext";
 import { photo, searchMatch } from "../../data/looks";
 import { Sheet, Theme, Wordmark } from "../Shared";
 
+import { Line, useBag } from "../../pages/CartPage/CartPage";
+function ShoppingDrawer() {
+  const bag = useBag();
+  if (!bag.lines.length)
+    return (
+      <div className="empty-bag">
+        <FiShoppingBag />
+        <p>Your bag is empty.</p>
+        <Link className="action" to="/shop">
+          Shop the collection <FiArrowRight />
+        </Link>
+      </div>
+    );
+  return (
+    <div className="bag-preview">
+      {bag.lines.map((item, index) => (
+        <Line key={index} item={item} index={index} bag={bag} editable />
+      ))}
+      <div className="between grand">
+        Subtotal <strong>{bag.money(bag.totals.subtotal)}</strong>
+      </div>
+      <p>Discounts and delivery are calculated at checkout.</p>
+      {!bag.invalid && (
+        <Link to="/checkout" className="action wide">
+          Checkout <FiArrowRight />
+        </Link>
+      )}
+      <Link to="/add-to-cart-page" className="under">
+        View bag
+      </Link>
+    </div>
+  );
+}
 export default function Header() {
   const { totalQty } = useContext(CartContext),
     { ids } = useSaved(),
@@ -72,15 +105,21 @@ export default function Header() {
           <Link className="icon user-icon" aria-label="Account" to={user ? "/profile" : "/auth"}>
             <FiUser />
           </Link>
-          <Link className="bag" to="/add-to-cart-page" aria-label={"Bag, " + totalQty + " items"}>
+          <button
+            className="bag"
+            onClick={() => open("Shopping bag")}
+            aria-label={"Bag, " + totalQty + " items"}
+          >
             <FiShoppingBag />
             <span>Bag</span> ({totalQty})
-          </Link>
+          </button>
         </div>
       </header>
       {drawer && (
         <Sheet title={drawer} close={() => open("")}>
-          {drawer === "Search" ? (
+          {drawer === "Shopping bag" ? (
+            <ShoppingDrawer />
+          ) : drawer === "Search" ? (
             <>
               <form
                 className="finder"
@@ -101,8 +140,8 @@ export default function Header() {
                 </button>
               </form>
               <p className="eyebrow">{query ? "Results" : "Explore the collection"}</p>
-              {found.slice(0, 6).map((p) => (
-                <Link key={p.id} to={p.link} className="hit">
+              {found.slice(0, 5).map((p) => (
+                <Link key={p.id} to={p.link} className="hit result">
                   <img src={photo(p)} alt="" />
                   <span>
                     {p.name}
@@ -138,7 +177,7 @@ export default function Header() {
                       <FiArrowUpRight />
                     </Link>
                   ))}
-                  <img src="/look/14.webp" alt="Denim" />
+                  <img src="/atelier/field-1.webp" alt="Denim" />
                 </>
               )}
             </div>

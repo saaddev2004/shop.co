@@ -1,13 +1,12 @@
-import { Metrics, Revenue, ByCategory, statuses } from "./OverviewTab";
+import { Metrics, Revenue, ByCategory } from "./OverviewTab";
 import { useOrders } from "../../../Context/OrderContext";
+import { statuses } from "../../../components/Fulfilment";
 export default function AnalyticsTab() {
   const { orders } = useOrders();
   return (
     <>
       <div className="studio-title">
-        <h1>
-          Analytics<span>.</span>
-        </h1>
+        <h1>Analytics</h1>
       </div>
       <Metrics analytics />
       <div className="studio-pair">

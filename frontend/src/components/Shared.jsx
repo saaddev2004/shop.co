@@ -6,9 +6,6 @@ export function Wordmark() {
   const { settings } = useSettings();
   return (
     <Link className="wordmark" to="/">
-      <svg viewBox="0 0 36 24" aria-hidden="true">
-        <path fill="currentColor" d="M0 24 11 0h6L6 24zm9.5 0 11-24h6l-11 24zm9.5 0 11-24h6L25 24z" />
-      </svg>
       {settings.storeName}
     </Link>
   );
@@ -25,6 +22,7 @@ export function Sheet({ children, close, title }) {
   useEffect(() => {
     const d = ref.current;
     d.showModal();
+    d.querySelector(".finder input")?.focus();
     const old = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     return () => {

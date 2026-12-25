@@ -24,9 +24,7 @@ export default function SettingsTab({ setSuccess, setSuccessMsg }) {
   return (
     <>
       <div className="studio-title">
-        <h1>
-          Settings<span>.</span>
-        </h1>
+        <h1>Settings</h1>
       </div>
       <div className="studio-pair">
         <form className="panel preferences" onSubmit={save} key={JSON.stringify(settings)}>

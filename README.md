@@ -4,7 +4,7 @@ A full-stack clothing store with a React storefront and an admin dashboard. Shop
 
 [Local setup](#local-setup) · [Manual checks](#manual-checks) · [Admin workspace](#admin-workspace)
 
-## Design preview
+## Highland Reverie · V2
 
 | [Storefront](docs/loomform/storefront.webp) | [Admin dashboard](docs/loomform/admin.webp) |
 | --- | --- |
@@ -14,11 +14,15 @@ A full-stack clothing store with a React storefront and an admin dashboard. Shop
 | --- | --- | --- | --- |
 | ![Mobile home](docs/loomform/mobile.webp) | ![Collection](docs/loomform/mobile-shop.webp) | ![Product](docs/loomform/mobile-product.webp) | ![Mobile admin in dark mode](docs/loomform/mobile-admin.webp) |
 
+[Quick add](docs/loomform/quick.webp) · [Bag drawer](docs/loomform/bag.webp) · [Dashboard in dark mode](docs/loomform/dark.webp) · [Inventory grid](docs/loomform/inventory.webp)
+
 These screenshots show a local production build with sample accounts and orders.
 
-The storefront pairs a campaign carousel with a searchable, filterable collection. Shoppers can save pieces on their device, inspect original product photography and post reviews. Customer accounts and order history use the API. Customers who only used the old browser-based registration need to register with the API.
+Explore the campaign with the arrows or swipe through it on touch screens. Search across the collection, change the grid density and use the plus button to choose a color, size and quantity without leaving the page. The bag drawer supports quantity changes and links to checkout. Signed-in shoppers can follow fulfilment in their order history.
 
-The campaign and 13 styled covers are generated illustrations of the collection. The [cover map](frontend/src/data/looks.js) matches each preview to its original catalog image URL. The gallery retains the product photos for checking details. Replacing a cover in the editor with a new upload automatically switches that product to its own photography.
+The [campaign artwork](frontend/public/atelier) is AI-generated. Product cards, detail pages and the inventory use original catalog photography. The [photo selection](frontend/src/data/looks.js) highlights alternate studio angles on the 13 existing pieces when both the original cover and matching gallery photo are still present. New products and replacement covers use their uploaded photography.
+
+The account and order history pages use the API. Customers with only an old browser-based account need to register with the API.
 
 ## From product selection to fulfillment
 
@@ -32,7 +36,7 @@ The campaign and 13 styled covers are generated illustrations of the collection.
 
 ## Admin workspace
 
-Go to `/admin` to manage products, images, stock by size and color, order status, and store preferences. Sales charts group delivered orders by the date they were placed. Light and dark themes are available. The [archived screenshots](docs/screenshots) show the previous design.
+Go to `/admin` to manage products, images, stock by size and color, order status, and store preferences. Sales charts group delivered orders by the date they were placed. Choose a status in the order breakdown to see matching orders, or open a recent order to see its details. Inventory supports list and photo grid views with availability filters. Light and dark themes are available. The [archived screenshots](docs/screenshots) show the previous design.
 
 ## Deployment
 
@@ -58,7 +62,7 @@ Use Git, Node.js 18 or later, npm, and a local MongoDB server or MongoDB Atlas d
 ### 1. Clone and install
 
 ```bash
-git clone --branch redesign/loomform https://github.com/saaddev2004/shop.co.git
+git clone --branch redesign/loomform-v2 https://github.com/saaddev2004/shop.co.git
 cd shop.co
 npm --prefix backend install
 npm --prefix frontend install
@@ -117,6 +121,8 @@ Use a local test database for these checks.
 | Scenario | Expected result |
 | --- | --- |
 | Switch between two product colors | The selected gallery and available stock correspond to the chosen color. |
+| Open quick add from a product card | Out-of-stock sizes are disabled and quantities already in the bag count toward the limit. |
+| Select a status on the dashboard | The orders list opens with that status selected. |
 | Place a guest order | The confirmation page opens without requiring an account. |
 | Place an order while signed in | The order appears in the shopper's order history. |
 | Change the product price after placing an order | The existing order retains the original price. |

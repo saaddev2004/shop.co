@@ -64,8 +64,11 @@ export default function AdminSidebar({
           </div>
         ))}
       </nav>
-      <Link to="/" className="between">
-        View store <FiArrowUpRight />
+      <Link to="/" className="between store-preview">
+        <div>
+          <small>Storefront</small>View store
+        </div>
+        <FiArrowUpRight />
       </Link>
       <div className="operator">
         <span>{user.name?.[0]}</span>

@@ -27,7 +27,7 @@ export default function AuthPage({ admin = false }) {
   return (
     <main className={"auth " + (admin ? "staff" : "")}>
       <div className="auth-art">
-        <img src={admin ? "/look/14.webp" : "/look/16.webp"} alt="" />
+        <img src={admin ? "/atelier/field-3.webp" : "/atelier/field-0.webp"} alt="" />
         {admin && <Wordmark />}
       </div>
       <form className="auth-form" onSubmit={submit}>

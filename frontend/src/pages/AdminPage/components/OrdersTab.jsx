@@ -5,14 +5,14 @@ import { useSettings } from "../../../Context/SettingsContext";
 import { useProducts } from "../../../Context/ProductContext";
 import { Sheet } from "../../../components/Shared";
 import { photo } from "../../../data/looks";
-import { statuses } from "./OverviewTab";
-export default function OrdersTab({ setSuccess, setSuccessMsg }) {
+import Fulfilment, { statuses } from "../../../components/Fulfilment";
+export default function OrdersTab({ setSuccess, setSuccessMsg, initial }) {
   const { orders, updateOrderStatus, loading } = useOrders(),
     { money } = useSettings(),
     { products } = useProducts();
   const [query, set] = useState(""),
-    [status, filter] = useState(""),
-    [id, open] = useState(null),
+    [status, filter] = useState(initial.status),
+    [id, open] = useState(initial.id),
     [pending, busy] = useState(false),
     [error, warn] = useState("");
   const selected = orders.find((o) => o.id === id);
@@ -48,9 +48,7 @@ export default function OrdersTab({ setSuccess, setSuccessMsg }) {
   return (
     <>
       <div className="studio-title">
-        <h1>
-          Orders<span>.</span>
-        </h1>
+        <h1>Orders</h1>
       </div>
       <section className="panel">
         <div className="between controls">
@@ -73,14 +71,14 @@ export default function OrdersTab({ setSuccess, setSuccessMsg }) {
         </div>
         {!selected && <p role="alert">{error}</p>}
         <div className="order-row rowhead">
-          <span>Order</span>
+          <span>Order ({rows.length})</span>
           <span>Customer</span>
           <span>Total</span>
           <span>Fulfilment</span>
           <span />
         </div>
         {rows.map((o) => (
-          <div className="order-row" key={o.id}>
+          <div className="order-row" key={o.id} data-status={o.status}>
             <button onClick={() => open(o.id)}>
               <b>{o.id}</b>
               <small>{new Date(o.createdAt).toLocaleDateString("en-GB")}</small>
@@ -105,6 +103,7 @@ export default function OrdersTab({ setSuccess, setSuccessMsg }) {
             {control(selected)}
           </div>
           <p role="alert">{error}</p>
+          <Fulfilment status={selected.status} />
           <h3>Delivery</h3>
           <p>
             {selected.customer}

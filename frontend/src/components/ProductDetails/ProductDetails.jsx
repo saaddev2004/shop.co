@@ -4,8 +4,8 @@ import { FiPlus, FiMinus, FiArrowRight, FiShoppingBag, FiChevronDown } from "rea
 import { CartContext } from "../../Context/CartContext";
 import { useSettings } from "../../Context/SettingsContext";
 import { useAuth } from "../../Context/AuthContext";
-import { look, photo, coverColor } from "../../data/looks";
-import { Price, Save } from "../ProductCard/ProductCard";
+import { photo, coverColor } from "../../data/looks";
+import { Price, Save } from "../ProductCard/ItemActions";
 import { Sheet } from "../Shared";
 import api from "../../utils/api";
 export function Quantity({ value, set, max }) {
@@ -109,7 +109,7 @@ function Reviews({ id }) {
     </>
   );
 }
-export default function ProductDetails({ product: p }) {
+export default function ProductDetails({ product: p, closeQuick }) {
   const { items, addToCart } = useContext(CartContext),
     { money, settings } = useSettings();
   const colors = p.colors?.length ? p.colors : Object.keys(p.colorStock || {});
@@ -117,6 +117,7 @@ export default function ProductDetails({ product: p }) {
     [size, pick] = useState(""),
     [qty, count] = useState(1),
     [index, view] = useState(0),
+    [zoom, enlarge] = useState(false),
     [added, show] = useState(false),
     [reviews, read] = useState(false);
   const stock = p.colorStock?.[color] || {};
@@ -147,6 +148,89 @@ export default function ProductDetails({ product: p }) {
     show(true);
     count(1);
   };
+  const options = (
+    <>
+      <h4>Colour</h4>
+      <div className="swatches">
+        {colors.map((c) => (
+          <button
+            key={c}
+            style={{ background: c }}
+            aria-label={"Choose " + c}
+            aria-pressed={color === c}
+            onClick={() => {
+              choose(c);
+              pick("");
+              view(0);
+              count(1);
+            }}
+          />
+        ))}
+      </div>
+      <h4 className="between">
+        Select size <small>{size && Math.max(0, available(size)) + " available"}</small>
+      </h4>
+      <div className="sizes">
+        {sizes.map((s) => (
+          <button
+            key={s}
+            aria-pressed={size === s}
+            disabled={available(s) < 1}
+            onClick={() => {
+              pick(s);
+              count(1);
+            }}
+          >
+            {s}
+          </button>
+        ))}
+      </div>
+      <div className="buy">
+        <Quantity value={qty} set={count} max={available(size)} />
+        <button className="action" onClick={add} disabled={!size || available(size) < qty}>
+          {sizes.every((s) => available(s) < 1) ? "Unavailable" : size ? "Add to bag" : "Choose size"}{" "}
+          <FiShoppingBag />
+        </button>
+      </div>
+    </>
+  );
+  const confirmation = (
+    <>
+      <div className="hit">
+        <img alt="" src={photo(p, color)} />
+        <span>
+          {p.name}
+          <small>Size {size}</small>
+        </span>
+      </div>
+      <Link className="action wide" to="/add-to-cart-page">
+        View bag <FiArrowRight />
+      </Link>
+      <button className="under" onClick={closeQuick || (() => show(false))}>
+        Continue shopping
+      </button>
+    </>
+  );
+  if (closeQuick)
+    return (
+      <Sheet title={added ? "Added to bag" : "Quick add"} close={closeQuick}>
+        {added ? (
+          confirmation
+        ) : (
+          <div className="quick">
+            <Link className="hit" onClick={closeQuick} to={p.link}>
+              <img src={images[0]} alt="" />
+              <span>
+                {p.name}
+                <Price product={p} />
+              </span>
+              <FiArrowRight />
+            </Link>
+            {options}
+          </div>
+        )}
+      </Sheet>
+    );
   return (
     <section className="wrap product">
       <div className="crumb">
@@ -156,8 +240,34 @@ export default function ProductDetails({ product: p }) {
       <div className="product-grid">
         <div className="gallery">
           <div className="large">
-            <img key={images[index]} src={images[index]} alt={p.name} />
-            {look(p) && index === 0 && color === coverColor(p) && <span>Styled preview</span>}
+            <button className="magnify" aria-label="Enlarge image" onClick={() => enlarge(true)}>
+              <img key={images[index]} src={images[index]} alt={p.name} />
+              <FiPlus />
+            </button>
+            {zoom && (
+              <Sheet title={p.name} close={() => enlarge(false)}>
+                <div className="lightbox">
+                  <img src={images[index]} alt={p.name} />
+                  <div className="between">
+                    <button
+                      className="icon"
+                      aria-label="Previous image"
+                      onClick={() => view((index + images.length - 1) % images.length)}
+                    >
+                      <FiArrowRight style={{ transform: "rotate(180deg)" }} />
+                    </button>
+                    {index + 1} / {images.length}
+                    <button
+                      className="icon"
+                      aria-label="Next image"
+                      onClick={() => view((index + 1) % images.length)}
+                    >
+                      <FiArrowRight />
+                    </button>
+                  </div>
+                </div>
+              </Sheet>
+            )}
           </div>
           <div className="thumbs">
             {images.map((url, i) => (
@@ -179,52 +289,7 @@ export default function ProductDetails({ product: p }) {
           </div>
           <h1>{p.name}</h1>
           <Price product={p} />
-          <h4>Colour</h4>
-          <div className="swatches">
-            {colors.map((c) => (
-              <button
-                key={c}
-                style={{ background: c }}
-                aria-label={"Choose " + c}
-                aria-pressed={color === c}
-                onClick={() => {
-                  choose(c);
-                  pick("");
-                  view(0);
-                  count(1);
-                }}
-              />
-            ))}
-          </div>
-          <h4 className="between">
-            Select size <small>{size && Math.max(0, available(size)) + " available"}</small>
-          </h4>
-          <div className="sizes">
-            {sizes.map((s) => (
-              <button
-                key={s}
-                aria-pressed={size === s}
-                disabled={available(s) < 1}
-                onClick={() => {
-                  pick(s);
-                  count(1);
-                }}
-              >
-                {s}
-              </button>
-            ))}
-          </div>
-          <div className="buy">
-            <Quantity value={qty} set={count} max={available(size)} />
-            <button className="action" onClick={add} disabled={!size || available(size) < qty}>
-              {sizes.every((s) => available(s) < 1)
-                ? "Unavailable"
-                : size
-                  ? "Add to bag"
-                  : "Choose size"}{" "}
-              <FiShoppingBag />
-            </button>
-          </div>
+          {options}
           <details open>
             <summary>
               Product details <FiChevronDown />
@@ -247,19 +312,7 @@ export default function ProductDetails({ product: p }) {
       </div>
       {added && (
         <Sheet title="Added to bag" close={() => show(false)}>
-          <div className="hit">
-            <img alt="" src={photo(p, color)} />
-            <span>
-              {p.name}
-              <small>Size {size}</small>
-            </span>
-          </div>
-          <Link className="action wide" to="/add-to-cart-page">
-            View bag <FiArrowRight />
-          </Link>
-          <button className="under" onClick={() => show(false)}>
-            Continue shopping
-          </button>
+          {confirmation}
         </Sheet>
       )}
     </section>

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { FiGrid, FiColumns } from "react-icons/fi";
 import { useSearchParams } from "react-router-dom";
 import { FiX, FiSearch } from "react-icons/fi";
 import { useProducts } from "../../Context/ProductContext";
@@ -5,6 +7,7 @@ import { useSaved } from "../../Context/SavedContext";
 import { newest, searchMatch, units } from "../../data/looks";
 import { Grid } from "../../components/ProductCard/ProductCard";
 export default function ShopPage() {
+  const [wide, expand] = useState(false);
   const { products } = useProducts(),
     { ids } = useSaved();
   const [params, set] = useSearchParams();
@@ -35,7 +38,7 @@ export default function ShopPage() {
       ? "Sale"
       : category || (sort === "new" ? "New in" : "Shop all");
   return (
-    <main className="wrap catalog">
+    <main className={"wrap catalog" + (wide ? " generous" : "")}>
       <div className="between sectitle">
         <h1>
           {heading}
@@ -61,6 +64,14 @@ export default function ShopPage() {
           ))}
         </div>
         <div className="sort">
+          <button
+            className="icon"
+            aria-label="Large product photos"
+            aria-pressed={wide}
+            onClick={() => expand(!wide)}
+          >
+            {wide ? <FiGrid /> : <FiColumns />}
+          </button>
           <label>
             <input type="checkbox" checked={!!sale} onChange={() => filter("sale", sale ? "" : "1")} />{" "}
             Sale
