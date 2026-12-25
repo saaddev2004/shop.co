@@ -6,41 +6,39 @@ const OrderContext = createContext();
 
 export const OrderProvider = ({ children }) => {
   const [orders, setOrders] = useState([]);
+  const [error, setError] = useState(false);
   const [loading, setLoading] = useState(true);
-  const { isAuthenticated, isAdminAuthenticated } = useAuth();
+  const { user, isAuthenticated, isAdminAuthenticated } = useAuth();
 
   useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        setLoading(true);
-        // If admin, fetch all orders. If user, fetch my-orders.
-        if (isAdminAuthenticated) {
-          const { data } = await api.get("/orders");
-          if (data.success) setOrders(data.orders);
-        } else if (isAuthenticated) {
-          const { data } = await api.get("/orders/my-orders");
-          if (data.success) setOrders(data.orders);
-        }
-      } catch (error) {
-        console.error("Failed to fetch orders:", error);
-      } finally {
-        setLoading(false);
-      }
+    let active = true;
+    setOrders([]);
+    setError(false);
+    setLoading(isAuthenticated);
+    if (!isAuthenticated) return;
+    api
+      .get(isAdminAuthenticated ? "/orders" : "/orders/my-orders")
+      .then(({ data }) => {
+        if (!active) return;
+        if (data.success) setOrders(data.orders);
+        else setError(true);
+      })
+      .catch(() => {
+        if (active) setError(true);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
     };
-
-    if (isAuthenticated || isAdminAuthenticated) {
-      fetchOrders();
-    } else {
-      setOrders([]);
-      setLoading(false);
-    }
-  }, [isAuthenticated, isAdminAuthenticated]);
+  }, [isAuthenticated, isAdminAuthenticated, user?.id]);
 
   const addOrder = async (orderData) => {
     try {
       const { data } = await api.post("/orders", orderData);
       if (data.success) {
-        setOrders(prev => [data.order, ...prev]);
+        setOrders((prev) => [data.order, ...prev]);
         return { success: true, order: data.order };
       }
       return { success: false, message: data.message || "Failed to place order" };
@@ -54,7 +52,11 @@ export const OrderProvider = ({ children }) => {
     try {
       const { data } = await api.put(`/orders/${orderId}/status`, { status: newStatus });
       if (data.success) {
-        setOrders(prev => prev.map(o => (o._id === orderId || o.id === orderId) ? { ...o, status: newStatus } : o));
+        setOrders((prev) =>
+          prev.map((o) =>
+            o._id === orderId || o.id === orderId ? data.order || { ...o, status: newStatus } : o,
+          ),
+        );
         return { success: true };
       }
     } catch (error) {
@@ -67,7 +69,7 @@ export const OrderProvider = ({ children }) => {
     try {
       const { data } = await api.delete(`/orders/${orderId}`);
       if (data.success) {
-        setOrders(prev => prev.filter(o => o._id !== orderId));
+        setOrders((prev) => prev.filter((o) => o._id !== orderId));
         return { success: true };
       }
     } catch (error) {
@@ -77,7 +79,7 @@ export const OrderProvider = ({ children }) => {
   };
 
   return (
-    <OrderContext.Provider value={{ orders, loading, addOrder, updateOrderStatus, deleteOrder }}>
+    <OrderContext.Provider value={{ orders, loading, error, addOrder, updateOrderStatus, deleteOrder }}>
       {children}
     </OrderContext.Provider>
   );

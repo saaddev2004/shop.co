@@ -1,84 +1,70 @@
-import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useUser } from "../../Context/UserContext";
+import { Link, Navigate } from "react-router-dom";
+import { FiArrowUpRight, FiLogOut } from "react-icons/fi";
+import { useAuth } from "../../Context/AuthContext";
 import { useOrders } from "../../Context/OrderContext";
-import { useProducts } from "../../Context/ProductContext";
-import { FiLogOut } from "react-icons/fi";
-import { motion } from "framer-motion";
-
-import UserProfileSidebar from "./components/UserProfileSidebar";
-import OrdersHistoryTab from "./components/OrdersHistoryTab";
-import AccountDetailsTab from "./components/AccountDetailsTab";
-
-const UserProfile = () => {
-  const { currentUser, logout } = useUser();
-  const { orders } = useOrders();
-  const { products } = useProducts();
-  const navigate = useNavigate();
-  const [activeTab, setActiveTab] = useState("orders"); // orders, details, preferences
-
-  useEffect(() => {
-    if (!currentUser) {
-      navigate("/auth");
-    }
-  }, [currentUser, navigate]);
-
-  if (!currentUser) return null;
-
-  // Filter orders for the logged-in user
-  const userOrders = orders.filter(o => o.email === currentUser.email);
-
-  const handleLogout = () => {
-    logout();
-    navigate("/");
-  };
-
+import { useSettings } from "../../Context/SettingsContext";
+import { Empty } from "../../components/Shared";
+export default function Profile() {
+  const { user, loading, logout, isAdminAuthenticated } = useAuth(),
+    { orders, loading: waiting } = useOrders(),
+    { money } = useSettings();
+  if (loading) return <div className="zero">Loading account…</div>;
+  if (!user) return <Navigate to="/auth" replace />;
+  const mine = isAdminAuthenticated
+    ? orders.filter((o) => o.user?._id === user.id && o.email === user.email)
+    : orders;
   return (
-    <div className="min-h-screen bg-[#FBFBFB] dark:bg-black py-16 px-4 font-body transition-colors duration-500">
-      <div className="max-w-6xl mx-auto space-y-8">
-        
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl md:text-4xl font-black font-heading tracking-tight dark:text-white">
-              My Account
-            </h1>
-            <p className="text-black/50 dark:text-white/50 font-medium mt-2">
-              Welcome back, {currentUser.name.split(" ")[0]}
-            </p>
-          </div>
-          <button 
-            onClick={handleLogout}
-            className="flex items-center gap-2 bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white px-5 py-3 rounded-full font-bold transition-all text-sm"
-          >
-            <FiLogOut /> Sign Out
+    <main className="wrap shopping">
+      <h1>My account</h1>
+      <div className="account-grid">
+        <aside>
+          <img src="/look/14.webp" alt="" />
+          <h2>{user.name}</h2>
+          <p>{user.email}</p>
+          <Link className="between" to="/shop?saved=1">
+            Saved pieces <FiArrowUpRight />
+          </Link>
+          {isAdminAuthenticated && (
+            <Link className="between" to="/admin">
+              Store admin <FiArrowUpRight />
+            </Link>
+          )}
+          <button className="between" onClick={logout}>
+            Sign out <FiLogOut />
           </button>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          
-          <UserProfileSidebar 
-            currentUser={currentUser} 
-            userOrders={userOrders} 
-            activeTab={activeTab} 
-            setActiveTab={setActiveTab} 
-          />
-
-          {/* Main Content: Dynamic Tabs */}
-          <div className="lg:col-span-8">
-            <motion.div 
-              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
-              className="bg-white dark:bg-neutral-900 p-8 md:p-10 rounded-[35px] border border-black/[0.04] dark:border-white/[0.04] shadow-sm h-full"
-            >
-              {activeTab === "orders" && <OrdersHistoryTab userOrders={userOrders} products={products} />}
-              {activeTab === "details" && <AccountDetailsTab currentUser={currentUser} />}
-            </motion.div>
-          </div>
-
+        </aside>
+        <div>
+          <h2>Order history</h2>
+          {waiting ? (
+            "Loading…"
+          ) : mine.length ? (
+            mine.map((o) => (
+              <details key={o.id}>
+                <summary>
+                  {o.id} · {o.status} <b>{money(o.total)}</b>
+                </summary>
+                <p>
+                  {new Date(o.createdAt).toLocaleDateString()} · {o.city} · {o.paymentMethod}
+                </p>
+                {o.items.map((i, j) => (
+                  <div className="hit" key={j}>
+                    {i.image && <img src={i.image} alt="" />}
+                    <span>
+                      {i.name}
+                      <small>
+                        {i.selectedSize} × {i.quantity}
+                      </small>
+                    </span>
+                    {money(i.price * i.quantity)}
+                  </div>
+                ))}
+              </details>
+            ))
+          ) : (
+            <Empty title="No orders yet" />
+          )}
         </div>
       </div>
-    </div>
+    </main>
   );
-};
-
-export default UserProfile;
+}

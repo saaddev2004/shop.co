@@ -29,12 +29,12 @@ export const AuthProvider = ({ children }) => {
       const { data } = await api.post("/auth/login", { email, password });
       if (data.success) {
         setUser(data.user);
-        return { success: true };
+        return { success: true, user: data.user };
       }
     } catch (error) {
-      return { 
-        success: false, 
-        message: error.response?.data?.message || "Login failed" 
+      return {
+        success: false,
+        message: error.response?.data?.message || "Login failed",
       };
     }
   };
@@ -44,12 +44,12 @@ export const AuthProvider = ({ children }) => {
       const { data } = await api.post("/auth/register", { name, email, password });
       if (data.success) {
         setUser(data.user);
-        return { success: true };
+        return { success: true, user: data.user };
       }
     } catch (error) {
-      return { 
-        success: false, 
-        message: error.response?.data?.message || "Registration failed" 
+      return {
+        success: false,
+        message: error.response?.data?.message || "Registration failed",
       };
     }
   };
@@ -67,15 +67,15 @@ export const AuthProvider = ({ children }) => {
   const isAuthenticated = !!user;
 
   return (
-    <AuthContext.Provider 
-      value={{ 
-        user, 
-        loading, 
-        isAuthenticated, 
-        isAdminAuthenticated, 
-        login, 
-        register, 
-        logout 
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        isAuthenticated,
+        isAdminAuthenticated,
+        login,
+        register,
+        logout,
       }}
     >
       {children}

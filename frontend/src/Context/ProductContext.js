@@ -5,6 +5,7 @@ const ProductContext = createContext();
 
 export const ProductProvider = ({ children }) => {
   const [products, setProducts] = useState([]);
+  const [failed, setFailed] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Fetch all products on initial load
@@ -14,14 +15,15 @@ export const ProductProvider = ({ children }) => {
         const { data } = await api.get("/products");
         // The backend returns an array directly
         if (Array.isArray(data)) {
-          const formattedProducts = data.map(p => ({
+          const formattedProducts = data.map((p) => ({
             ...p,
             id: p._id, // map _id to id for frontend consistency
-            link: `/product/${p._id}`
+            link: `/product/${p._id}`,
           }));
           setProducts(formattedProducts);
         }
       } catch (error) {
+        setFailed(true);
         console.error("Failed to fetch products:", error);
       } finally {
         setLoading(false);
@@ -38,7 +40,7 @@ export const ProductProvider = ({ children }) => {
         const addedProduct = {
           ...data,
           id: data._id,
-          link: `/product/${data._id}`
+          link: `/product/${data._id}`,
         };
         setProducts((prev) => [addedProduct, ...prev]);
         return { success: true };
@@ -48,7 +50,9 @@ export const ProductProvider = ({ children }) => {
       console.error("Add product failed:", error);
       const backendMessage = error.response?.data?.message;
       const backendError = error.response?.data?.error;
-      const fullError = backendError ? `${backendMessage}: ${backendError}` : (backendMessage || "Error adding product");
+      const fullError = backendError
+        ? `${backendMessage}: ${backendError}`
+        : backendMessage || "Error adding product";
       return { success: false, message: fullError };
     }
   };
@@ -73,18 +77,18 @@ export const ProductProvider = ({ children }) => {
       const { data } = await api.put(`/products/${id}`, updatedData);
       // Backend returns the updated product directly
       if (data && data._id) {
-        setProducts((prev) => 
+        setProducts((prev) =>
           prev.map((p) => {
             if (p.id === id || p._id === id) {
-              return { 
-                ...p, 
-                ...data, 
-                id: data._id, 
-                link: `/product/${data._id}` 
+              return {
+                ...p,
+                ...data,
+                id: data._id,
+                link: `/product/${data._id}`,
               };
             }
             return p;
-          })
+          }),
         );
         return { success: true };
       }
@@ -96,13 +100,14 @@ export const ProductProvider = ({ children }) => {
   };
 
   return (
-    <ProductContext.Provider 
-      value={{ 
-        products, 
-        loading, 
-        addProduct, 
-        deleteProduct, 
-        updateProduct 
+    <ProductContext.Provider
+      value={{
+        products,
+        loading,
+        failed,
+        addProduct,
+        deleteProduct,
+        updateProduct,
       }}
     >
       {children}

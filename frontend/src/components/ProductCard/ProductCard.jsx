@@ -1,55 +1,99 @@
-import React, { useState } from "react";
 import { Link } from "react-router-dom";
-
-const ProductCard = ({ item }) => {
-  // Nayi State: Image load hone ka status track karne ke liye
-  const [isLoaded, setIsLoaded] = useState(false);
-
+import { FiHeart, FiArrowUpRight } from "react-icons/fi";
+import { useSaved } from "../../Context/SavedContext";
+import { useSettings } from "../../Context/SettingsContext";
+import { useProducts } from "../../Context/ProductContext";
+import { photo, units } from "../../data/looks";
+import { Empty } from "../Shared";
+export function Save({ product: p }) {
+  const { ids, toggle } = useSaved();
+  const on = ids.includes(p.id);
   return (
-    <div className="group h-full flex flex-col max-w-[260px] mx-auto w-full">
-      <Link to={item.link} className="aspect-[3/4] rounded-[15px] overflow-hidden bg-[#F0EEED] dark:bg-neutral-800 flex items-center justify-center mb-3 transition-all group-hover:shadow-md relative">
-        <img
-          src={item.image}
-          alt={item.name}
-          loading="lazy" // <-- Yeh attribute browser ko batata hai ke image tabhi load karo jab wo screen par aaye
-          onLoad={() => setIsLoaded(true)} // <-- Jab image load ho jaye tab state true kar do
-          className={`w-full h-full object-cover transition-all duration-700 group-hover:scale-105 ${
-            isLoaded ? "opacity-100" : "opacity-0"
-          }`} // <-- Fade-in effect ke liye opacity classes
-        />
-        {item.discount && (
-          <div className="absolute top-3 right-3 bg-red-500 text-white px-2 py-0.5 rounded-full text-[9px] font-bold shadow-sm z-10 uppercase tracking-tighter">
-            {item.discount}
-          </div>
-        )}
-      </Link>
-
-      <div className="flex flex-col">
-        <div className="flex justify-between items-start gap-2">
-          <h3 className="text-[13px] md:text-[14px] font-medium leading-tight dark:text-white line-clamp-2 flex-1">
-            {item.name}
-          </h3>
-          <span className="text-[13px] md:text-[14px] font-semibold dark:text-white whitespace-nowrap">
-            Rs.{item.price.toLocaleString()}
-          </span>
-        </div>
-
-        {item.oldPrice && (
-          <div className="flex items-center gap-2 mt-1">
-            <span className="text-[11px] font-medium text-black/30 dark:text-white/30 line-through">
-              Rs.{item.oldPrice.toLocaleString()}
-            </span>
-          </div>
-        )}
-
-        <div className="flex gap-1 mt-2">
-          {item.colors?.slice(0, 3).map((color, i) => (
-            <div key={i} className="w-2.5 h-2.5 rounded-full border border-black/5" style={{ backgroundColor: color }} />
-          ))}
-        </div>
-      </div>
+    <button
+      className="icon save"
+      aria-pressed={on}
+      aria-label={(on ? "Unsave " : "Save ") + p.name}
+      onClick={() => toggle(p.id)}
+    >
+      <FiHeart fill={on ? "currentColor" : "none"} />
+    </button>
+  );
+}
+export function Price({ product: p }) {
+  const { money } = useSettings();
+  return (
+    <div className="price">
+      {money(p.price)} {p.isOnSale && p.oldPrice > p.price && <s>{money(p.oldPrice)}</s>}
     </div>
   );
-};
-
-export default ProductCard;
+}
+export default function ProductCard({ product: p, index = 0 }) {
+  const badge = !units(p) ? "Sold out" : p.isOnSale ? "Sale" : p.isNewArrival ? "New" : "";
+  const alt = p.allImages?.find((img) => img.url && img.url !== photo(p))?.url;
+  return (
+    <article className="piece" style={{ "--delay": Math.min(index, 7) * 45 + "ms" }}>
+      <Link to={p.link}>
+        <div className="piece-img">
+          <img loading="lazy" src={photo(p)} alt={p.name} />
+          {alt && (
+            <img
+              className="alt"
+              loading="lazy"
+              src={alt}
+              alt=""
+              onError={(e) => (e.currentTarget.hidden = true)}
+            />
+          )}
+          {badge && <span className={"flag " + (badge === "Sale" ? "deal" : "")}>{badge}</span>}
+          <span className="peek">
+            View piece <FiArrowUpRight />
+          </span>
+        </div>
+        <div className="piece-text">
+          <div>
+            <h3>{p.name}</h3>
+            <p>{p.category}</p>
+          </div>
+          <Price product={p} />
+        </div>
+      </Link>
+      <Save product={p} />
+    </article>
+  );
+}
+export function Grid({ items, reset }) {
+  const { loading, failed } = useProducts();
+  if (failed)
+    return (
+      <Empty title="Collection unavailable" body="We couldn’t load the catalog.">
+        <button className="action" onClick={() => window.location.reload()}>
+          Try again
+        </button>
+      </Empty>
+    );
+  if (loading)
+    return (
+      <div className="pieces" aria-label="Loading catalog">
+        {[1, 2, 3, 4].map((i) => (
+          <div key={i} className="skeleton" />
+        ))}
+      </div>
+    );
+  if (!items.length)
+    return (
+      <Empty title="No pieces here" body="Try another collection or clear your filters.">
+        {reset && (
+          <button onClick={reset} className="action">
+            Clear filters
+          </button>
+        )}
+      </Empty>
+    );
+  return (
+    <div className="pieces">
+      {items.map((p, i) => (
+        <ProductCard key={p.id} product={p} index={i} />
+      ))}
+    </div>
+  );
+}

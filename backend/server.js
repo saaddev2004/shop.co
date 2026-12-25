@@ -45,7 +45,7 @@ app.use("/api/reviews",  require("./routes/review.routes"));
 app.use("/api/settings", require("./routes/settings.routes"));
 
 app.get("/", (req, res) => {
-  res.json({ success: true, message: "Shop.co API is running ✅", version: "1.0.0" });
+  res.json({ success: true, message: "LOOMFORM API is running ✅", version: "1.0.0" });
 });
 
 app.use(errorHandler);

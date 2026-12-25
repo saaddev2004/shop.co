@@ -1,12 +1,24 @@
-# Shop.co
+# LOOMFORM
 
 A full-stack clothing store with a React storefront and an admin dashboard. Shoppers can choose a size and color, manage their cart, and check out as guests. Store managers can update stock by color, publish products, and track orders.
 
-[Live store](https://shopco-pi-one.vercel.app/) · [Browse products](https://shopco-pi-one.vercel.app/shop) · [Screenshots](#screenshots) · [Local setup](#local-setup) · [Manual checks](#manual-checks)
+[Local setup](#local-setup) · [Manual checks](#manual-checks) · [Admin workspace](#admin-workspace)
 
-| [Storefront](docs/screenshots/home-page.png) | [Admin dashboard](docs/screenshots/admin-dashboard-dark.png) |
+## Design preview
+
+| [Storefront](docs/loomform/storefront.webp) | [Admin dashboard](docs/loomform/admin.webp) |
 | --- | --- |
-| ![Shop.co home page and product collections](docs/screenshots/home-page.png) | ![Admin dashboard with store metrics](docs/screenshots/admin-dashboard-dark.png) |
+| ![Storefront](docs/loomform/storefront.webp) | ![Admin dashboard with sample orders](docs/loomform/admin.webp) |
+
+| Home | Shop | Product | Admin |
+| --- | --- | --- | --- |
+| ![Mobile home](docs/loomform/mobile.webp) | ![Collection](docs/loomform/mobile-shop.webp) | ![Product](docs/loomform/mobile-product.webp) | ![Mobile admin in dark mode](docs/loomform/mobile-admin.webp) |
+
+These screenshots show a local production build with sample accounts and orders.
+
+The storefront pairs a campaign carousel with a searchable, filterable collection. Shoppers can save pieces on their device, inspect original product photography and post reviews. Customer accounts and order history use the API. Customers who only used the old browser-based registration need to register with the API.
+
+The campaign and 13 styled covers are generated illustrations of the collection. The [cover map](frontend/src/data/looks.js) matches each preview to its original catalog image URL. The gallery retains the product photos for checking details. Replacing a cover in the editor with a new upload automatically switches that product to its own photography.
 
 ## From product selection to fulfillment
 
@@ -15,19 +27,16 @@ A full-stack clothing store with a React storefront and an admin dashboard. Shop
 3. **Preserve order details.** Each order stores a snapshot of the purchased items so later catalog edits do not rewrite the original order.
 4. **Manage fulfillment.** An administrator can review pending orders, update shipping status, and manage cancellations.
 
-> **Payment scope**  
+> **Payment scope**
 > Checkout records the selected payment method, either cash on delivery or card. The app has no payment gateway and does not charge cards.
 
-## Screenshots
+## Admin workspace
 
-Open a link to view the full image. The [screenshot folder](docs/screenshots) contains the complete gallery.
+Go to `/admin` to manage products, images, stock by size and color, order status, and store preferences. Sales charts group delivered orders by the date they were placed. Light and dark themes are available. The [archived screenshots](docs/screenshots) show the previous design.
 
-| Workflow | Screens |
-| --- | --- |
-| Shopping | [Search](docs/screenshots/search-feature.png) · [Product details](docs/screenshots/product-details.png) · [Cart](docs/screenshots/cart-page.png) |
-| Checkout | [Checkout form](docs/screenshots/checkout-page.png) · [Order confirmation](docs/screenshots/order-confirmation.png) |
-| Catalog management | [Inventory](docs/screenshots/admin-inventory.png) · [Add a product](docs/screenshots/admin-launch-product.png) |
-| Store operations | [Orders](docs/screenshots/admin-orders.png) · [Analytics](docs/screenshots/admin-analytics.png) · [Settings](docs/screenshots/admin-settings.png) |
+## Deployment
+
+Development uses `http://localhost:5000/api`. Set `REACT_APP_API_URL` to override the API base URL. Production defaults to `/api` through the [Vercel rewrite](vercel.json). Deploy the backend changes to the API project before deploying the frontend so the storefront can load the store name, currency, discount and delivery fee from `GET /api/settings/store`. Existing custom store names are preserved.
 
 ## Architecture
 
@@ -35,7 +44,7 @@ The [React frontend](frontend) calls the [Express API](backend). Customers and a
 
 | Layer | Technology | Responsibilities |
 | --- | --- | --- |
-| Client | React, React Router, Tailwind CSS, Axios | Storefront, cart, checkout, and admin views |
+| Client | React, React Router, CSS, Framer Motion, Axios | Storefront, cart, checkout, and admin views |
 | API | Node.js, Express | Product queries, order processing, reviews, and store settings |
 | Authentication | JWT, HttpOnly cookies | Account sessions and role checks |
 | Database | MongoDB, Mongoose | Users, products, orders, reviews, and settings |
@@ -49,7 +58,7 @@ Use Git, Node.js 18 or later, npm, and a local MongoDB server or MongoDB Atlas d
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/saaddev2004/shop.co.git
+git clone --branch redesign/loomform https://github.com/saaddev2004/shop.co.git
 cd shop.co
 npm --prefix backend install
 npm --prefix frontend install

@@ -1,94 +1,92 @@
-import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
+import { FiX, FiSearch } from "react-icons/fi";
 import { useProducts } from "../../Context/ProductContext";
-
-import ShopFilters from "./components/ShopFilters";
-import ShopGrid from "./components/ShopGrid";
-
-const ShopPage = () => {
-  const location = useLocation();
-  const { products, loading } = useProducts(); // <-- Added loading here
-  const [activeCategory, setActiveCategory] = useState("All");
-  const [searchQuery, setSearchQuery] = useState("");
-  const [showOnlySale, setShowOnlySale] = useState(false);
-
-  useEffect(() => {
-    if (location.state?.filterSale) {
-      setShowOnlySale(true);
-      setActiveCategory("All");
-    }
-    if (location.state?.category) {
-      setActiveCategory(location.state.category);
-      setSearchQuery(""); // Clear search if a category is selected
-    }
-    if (location.state?.searchQuery) {
-      setSearchQuery(location.state.searchQuery);
-      setActiveCategory("All"); // Reset category if searching
-    }
-  }, [location.state]);
-
-  // Agar data fetch ho raha hai, toh spinner dikhao
-  if (loading) {
-    return (
-      <div className="flex justify-center items-center h-screen">
-        <div className="animate-spin rounded-full h-16 w-16 border-t-4 border-black dark:border-white border-b-transparent"></div>
-      </div>
-    );
-  }
-
-  const filteredProducts = products.filter((p) => {
-    const matchesCategory =
-      activeCategory === "All" || p.category === activeCategory;
-    const matchesSearch = p.name
-      .toLowerCase()
-      .includes(searchQuery.toLowerCase());
-    const matchesSale = !showOnlySale || p.isOnSale;
-    return matchesCategory && matchesSearch && matchesSale;
-  });
-
+import { useSaved } from "../../Context/SavedContext";
+import { newest, searchMatch, units } from "../../data/looks";
+import { Grid } from "../../components/ProductCard/ProductCard";
+export default function ShopPage() {
+  const { products } = useProducts(),
+    { ids } = useSaved();
+  const [params, set] = useSearchParams();
+  const { category = "", q = "", sort = "", sale, saved, stock } = Object.fromEntries(params);
+  const filter = (key, value) => {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    set(next, { replace: key === "q" });
+  };
+  const list = products.filter(
+    (p) =>
+      (!saved || ids.includes(p.id)) &&
+      (!category || category === p.category) &&
+      (!sale || p.isOnSale) &&
+      (!stock || units(p) > 0) &&
+      searchMatch(p, q),
+  );
+  const items =
+    sort === "new"
+      ? newest(list)
+      : sort
+        ? list.sort((a, b) => (a.price - b.price) * (sort === "low" ? 1 : -1))
+        : list;
+  const heading = saved
+    ? "Saved pieces"
+    : sale
+      ? "Sale"
+      : category || (sort === "new" ? "New in" : "Shop all");
   return (
-    <div className="container mx-auto px-4 py-8 md:py-12 transition-colors duration-500">
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm mb-8">
-        <Link
-          to="/"
-          className="text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition-colors"
-        >
-          Home
-        </Link>
-        <span className="text-black/60 dark:text-white/60">/</span>
-        <span className="font-bold dark:text-white">Shop</span>
-      </nav>
-
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-        <h1 className="text-3xl md:text-5xl font-extrabold font-heading dark:text-white tracking-tight capitalize">
-          {searchQuery ? `Results for "${searchQuery}"` : "Shop by Category"}
+    <main className="wrap catalog">
+      <div className="between sectitle">
+        <h1>
+          {heading}
+          <sup>({items.length})</sup>
         </h1>
-        <div className="text-black/60 dark:text-white/60 text-sm font-medium flex flex-col items-end">
-          {searchQuery && (
-            <button
-              onClick={() => setSearchQuery("")}
-              className="text-xs text-red-500 hover:underline mb-1"
-            >
-              Clear Search
+        <label className="inline-search">
+          <FiSearch />
+          <input
+            type="search"
+            aria-label="Search catalog"
+            placeholder="Search pieces"
+            value={q}
+            onChange={(e) => filter("q", e.target.value)}
+          />
+        </label>
+      </div>
+      <div className="filters">
+        <div className="cats">
+          {["", ...new Set(products.map((p) => p.category))].map((c) => (
+            <button key={c} aria-pressed={c === category} onClick={() => filter("category", c)}>
+              {c || "All"}
+            </button>
+          ))}
+        </div>
+        <div className="sort">
+          <label>
+            <input type="checkbox" checked={!!sale} onChange={() => filter("sale", sale ? "" : "1")} />{" "}
+            Sale
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={!!stock}
+              onChange={() => filter("stock", stock ? "" : "1")}
+            />{" "}
+            In stock
+          </label>
+          <select aria-label="Sort by" value={sort} onChange={(e) => filter("sort", e.target.value)}>
+            <option value="">Featured</option>
+            <option value="new">Newest</option>
+            <option value="low">Price ↑</option>
+            <option value="high">Price ↓</option>
+          </select>
+          {!!params.size && (
+            <button aria-label="Clear filters" className="icon" onClick={() => set({})}>
+              <FiX />
             </button>
           )}
-          Showing {filteredProducts.length} Products
         </div>
       </div>
-
-      <div className="flex flex-col lg:flex-row gap-8">
-        <ShopFilters
-          activeCategory={activeCategory}
-          setActiveCategory={setActiveCategory}
-          showOnlySale={showOnlySale}
-          setShowOnlySale={setShowOnlySale}
-        />
-
-        <ShopGrid filteredProducts={filteredProducts} />
-      </div>
-    </div>
+      <Grid key={params.toString()} items={items} reset={() => set({})} />
+    </main>
   );
-};
-
-export default ShopPage;
+}

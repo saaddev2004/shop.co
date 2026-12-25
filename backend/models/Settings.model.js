@@ -4,7 +4,7 @@ const settingsSchema = new mongoose.Schema(
   {
     storeName: {
       type: String,
-      default: "SHOP.CO",
+      default: "LOOMFORM",
     },
     currency: {
       type: String,
@@ -21,7 +21,7 @@ const settingsSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 const Settings = mongoose.model("Settings", settingsSchema);
