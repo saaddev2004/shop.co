@@ -1,10 +1,11 @@
 import { useState, useContext, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { FiPlus, FiMinus, FiArrowRight, FiShoppingBag, FiChevronDown } from "react-icons/fi";
+import { FiPlus, FiMinus, FiArrowRight, FiShoppingBag, FiArrowLeft } from "react-icons/fi";
 import { CartContext } from "../../Context/CartContext";
 import { useSettings } from "../../Context/SettingsContext";
 import { useAuth } from "../../Context/AuthContext";
-import { photo, coverColor } from "../../data/looks";
+import Lookbook from "./Lookbook";
+import { campaign, studioPhotos, photo, coverColor } from "../../data/looks";
 import { Price, Save } from "../ProductCard/ItemActions";
 import { Sheet } from "../Shared";
 import api from "../../utils/api";
@@ -116,25 +117,31 @@ export default function ProductDetails({ product: p, closeQuick }) {
   const [color, choose] = useState(coverColor(p)),
     [size, pick] = useState(""),
     [qty, count] = useState(1),
-    [index, view] = useState(0),
-    [zoom, enlarge] = useState(false),
-    [added, show] = useState(false),
-    [reviews, read] = useState(false);
+    [panel, reveal] = useState(null),
+    [added, show] = useState(false);
   const stock = p.colorStock?.[color] || {};
   const available = (s) =>
     Number(stock[s] || 0) -
     (items.find((i) => i.id === p.id && i.selectedColor === color && i.selectedSize === s)?.quantity ||
       0);
   const sizes = Object.keys(stock);
-  const images = [
-    ...new Set(
-      [
-        photo(p, color),
-        color === coverColor(p) && p.image,
-        ...(p.allImages || []).filter((i) => !i.color || i.color === color).map((i) => i.url || i),
-      ].filter(Boolean),
-    ),
-  ];
+  const edit = campaign(p, color);
+  const originals = studioPhotos(p, color);
+  const images = edit?.photos || originals;
+  const words = p.name.trim().split(/\s+/);
+  const last = words.pop();
+  let description = (p.description || "").replace(/^\s*DESCRIPTION\s*/i, "").trim();
+  // These two legacy items share the corduroy listing's care copy.
+  if (/Corduroy varsity jacket made from/i.test(description)) {
+    if (/^Suede Varsity Jacket$/i.test(p.name.replace(/\s+/g, " ")))
+      description =
+        "Relaxed, unisex fit. A zip-front varsity jacket with a ribbed collar and cuffs, side pockets and a straight hem.\n\nFor cleaning instructions, follow the garment label.";
+    if (/^Faux Leather Racer Jacket$/i.test(p.name.replace(/\s+/g, " ")))
+      description =
+        "Relaxed, unisex fit. A zip-front racer jacket with contrast panels and graphic detailing across the chest and back.\n\nFor cleaning instructions, follow the garment label.";
+  }
+  const sale = p.isOnSale && p.oldPrice > p.price;
+  const saving = sale ? Math.round((1 - p.price / p.oldPrice) * 100) : 0;
   const add = () => {
     if (!size || available(size) < qty) return;
     addToCart({
@@ -150,25 +157,29 @@ export default function ProductDetails({ product: p, closeQuick }) {
   };
   const options = (
     <>
-      <h4>Colour</h4>
-      <div className="swatches">
-        {colors.map((c) => (
-          <button
-            key={c}
-            style={{ background: c }}
-            aria-label={"Choose " + c}
-            aria-pressed={color === c}
-            onClick={() => {
-              choose(c);
-              pick("");
-              view(0);
-              count(1);
-            }}
-          />
-        ))}
+      <div className="tone-row">
+        <h4>
+          Colour <span>{edit?.name || color}</span>
+        </h4>
+        <div className="swatches">
+          {colors.map((c) => (
+            <button
+              key={c}
+              style={{ background: c }}
+              aria-label={"Choose " + c}
+              aria-pressed={color === c}
+              onClick={() => {
+                choose(c);
+                pick("");
+
+                count(1);
+              }}
+            />
+          ))}
+        </div>
       </div>
       <h4 className="between">
-        Select size <small>{size && Math.max(0, available(size)) + " available"}</small>
+        Select size <small>{size ? Math.max(0, available(size)) + " available" : ""}</small>
       </h4>
       <div className="sizes">
         {sizes.map((s) => (
@@ -232,83 +243,62 @@ export default function ProductDetails({ product: p, closeQuick }) {
       </Sheet>
     );
   return (
-    <section className="wrap product">
-      <div className="crumb">
-        <Link to="/shop">Shop</Link> /{" "}
-        <Link to={"/shop?category=" + encodeURIComponent(p.category)}>{p.category}</Link> / {p.name}
-      </div>
-      <div className="product-grid">
-        <div className="gallery">
-          <div className="large">
-            <button className="magnify" aria-label="Enlarge image" onClick={() => enlarge(true)}>
-              <img key={images[index]} src={images[index]} alt={p.name} />
+    <section className="product-story">
+      <Lookbook key={color} product={p} styled={!!edit} originals={originals} photos={images} />
+      <div className="purchase">
+        <div className="between origin">
+          <Link to={"/shop?category=" + encodeURIComponent(p.category)}>
+            <FiArrowLeft />
+            {p.category}
+          </Link>
+          <Save product={p} />
+        </div>
+        <h1>
+          {words.join(" ")} <em>{last}</em>
+        </h1>
+        <div className="asking">
+          <Price product={p} />
+          {saving > 0 && <span>−{saving}%</span>}
+        </div>
+        {options}
+        <div className="notes">
+          {["Details & care", "Delivery", "Reviews"].map((name) => (
+            <button key={name} className="between" onClick={() => reveal(name)}>
+              {name}
               <FiPlus />
             </button>
-            {zoom && (
-              <Sheet title={p.name} close={() => enlarge(false)}>
-                <div className="lightbox">
-                  <img src={images[index]} alt={p.name} />
-                  <div className="between">
-                    <button
-                      className="icon"
-                      aria-label="Previous image"
-                      onClick={() => view((index + images.length - 1) % images.length)}
-                    >
-                      <FiArrowRight style={{ transform: "rotate(180deg)" }} />
-                    </button>
-                    {index + 1} / {images.length}
-                    <button
-                      className="icon"
-                      aria-label="Next image"
-                      onClick={() => view((index + 1) % images.length)}
-                    >
-                      <FiArrowRight />
-                    </button>
+          ))}
+        </div>
+        {panel && (
+          <Sheet title={panel} close={() => reveal(null)}>
+            <div className="product-copy">
+              {panel === "Details & care" && (
+                <>
+                  <div className="hit">
+                    <img src={images[1] || images[0]} alt="" />
+                    <span>{p.name}</span>
                   </div>
-                </div>
-              </Sheet>
-            )}
-          </div>
-          <div className="thumbs">
-            {images.map((url, i) => (
-              <button
-                key={url}
-                onClick={() => view(i)}
-                aria-label={"View image " + (i + 1)}
-                aria-pressed={i === index}
-              >
-                <img src={url} alt="" />
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="info">
-          <div className="between">
-            <span className="eyebrow">{p.category}</span>
-            <Save product={p} />
-          </div>
-          <h1>{p.name}</h1>
-          <Price product={p} />
-          {options}
-          <details open>
-            <summary>
-              Product details <FiChevronDown />
-            </summary>
-            <p>{p.description?.replace(/^\s*DESCRIPTION\s*/i, "") || p.name}</p>
-          </details>
-          <details>
-            <summary>
-              Delivery <FiChevronDown />
-            </summary>
-            <p>Delivery per order · {money(settings.deliveryFee)}. Guest checkout is available.</p>
-          </details>
-          <details onToggle={(e) => read(e.currentTarget.open)}>
-            <summary>
-              Reviews <FiChevronDown />
-            </summary>
-            {reviews && <Reviews id={p.id} />}
-          </details>
-        </div>
+                  <p>{description || p.name}</p>
+                  {edit && (
+                    <p>
+                      Campaign images are AI-styled. Check the original photos for fabric, print and
+                      colour.
+                    </p>
+                  )}
+                </>
+              )}
+              {panel === "Delivery" && (
+                <>
+                  <div className="between">
+                    Delivery per order <b>{money(settings.deliveryFee)}</b>
+                  </div>
+                  <p>Guest checkout is available. You can review the total before placing your order.</p>
+                </>
+              )}
+              {panel === "Reviews" && <Reviews id={p.id} />}
+            </div>
+          </Sheet>
+        )}
       </div>
       {added && (
         <Sheet title="Added to bag" close={() => show(false)}>

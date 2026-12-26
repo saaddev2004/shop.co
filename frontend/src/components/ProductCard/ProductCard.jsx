@@ -4,15 +4,18 @@ import { FiPlus } from "react-icons/fi";
 import { Save, Price } from "./ItemActions";
 import ProductDetails from "../ProductDetails/ProductDetails";
 import { useProducts } from "../../Context/ProductContext";
-import { photo, units } from "../../data/looks";
+import { campaign, photo, units } from "../../data/looks";
 import { Empty } from "../Shared";
 export default function ProductCard({ product: p, index = 0 }) {
   const [quick, open] = useState(false);
   const badge = !units(p) ? "Sold out" : p.isOnSale ? "Sale" : p.isNewArrival ? "New" : "";
-  const alt =
-    photo(p) !== p.image ? p.image : p.allImages?.find((img) => img.url && img.url !== photo(p))?.url;
+  const edit = campaign(p);
+  const alt = edit?.photos[1] || p.allImages?.find((img) => img.url && img.url !== p.image)?.url;
   return (
-    <article className="piece" style={{ "--delay": Math.min(index, 7) * 45 + "ms" }}>
+    <article
+      className={"piece" + (edit ? " in-field" : "")}
+      style={{ "--delay": Math.min(index, 7) * 45 + "ms" }}
+    >
       <div className="piece-img">
         <Link to={p.link}>
           <img
@@ -44,7 +47,7 @@ export default function ProductCard({ product: p, index = 0 }) {
       <Link to={p.link} className="piece-text">
         <div>
           <h3>{p.name}</h3>
-          <p>{p.category}</p>
+          <p>{edit?.name || p.category}</p>
         </div>
         <Price product={p} />
       </Link>

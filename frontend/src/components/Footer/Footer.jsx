@@ -1,25 +1,32 @@
 import { Link } from "react-router-dom";
 import { FiArrowUp, FiArrowUpRight } from "react-icons/fi";
 import { useSettings } from "../../Context/SettingsContext";
+
 export default function Footer() {
   const { settings } = useSettings();
   return (
-    <footer className="colophon">
-      <div className="between">
-        <div>
-          <p className="eyebrow">Collection</p>
-          <Link to="/shop">
-            Shop all <FiArrowUpRight />
+    <footer className="footnote">
+      <div className="foot-wrap wrap">
+        <div className="foot-head">
+          <Link to="/" className="wordmark">
+            {settings.storeName}
           </Link>
-          <Link to="/shop?sort=new">New in</Link>
-          <Link to="/shop?sale=1">Sale</Link>
+          <Link to="/shop?sort=new" className="season-link">
+            Highland Reverie <FiArrowUpRight />
+          </Link>
         </div>
-        <div>
-          <p className="eyebrow">Account</p>
+        <nav aria-label="Shop links">
+          <h3 className="eyebrow">Explore</h3>
+          <Link to="/shop">All clothing</Link>
+          <Link to="/shop?sort=new">New arrivals</Link>
+          <Link to="/shop?sale=1">Sale</Link>
+        </nav>
+        <nav aria-label="Account links">
+          <h3 className="eyebrow">Account</h3>
           <Link to="/profile">My orders</Link>
           <Link to="/shop?saved=1">Saved pieces</Link>
           <Link to="/add-to-cart-page">Shopping bag</Link>
-        </div>
+        </nav>
         <button
           className="icon"
           aria-label="Back to top"
@@ -34,20 +41,14 @@ export default function Footer() {
         >
           <FiArrowUp />
         </button>
-      </div>
-      <div
-        className="signature"
-        style={{ fontSize: 134 / Math.max(settings.storeName.length, 9) + "vw" }}
-      >
-        {settings.storeName}
-      </div>
-      <div className="between">
-        <span>
-          © {new Date().getFullYear()} {settings.storeName}
-        </span>
-        <Link to="/admin">
-          Store admin <FiArrowUpRight />
-        </Link>
+        <div className="between foot-base">
+          <span>
+            © {new Date().getFullYear()} {settings.storeName}
+          </span>
+          <Link to="/admin">
+            Store admin <FiArrowUpRight />
+          </Link>
+        </div>
       </div>
     </footer>
   );

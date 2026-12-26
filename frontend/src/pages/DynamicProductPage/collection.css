@@ -1,0 +1,476 @@
+/* Portrait spreads */
+.product-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(395px, 1fr);
+  max-width: 2180px;
+  margin: auto;
+  border-bottom: 1px solid var(--line);
+}
+.lookbook {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.filmstrip {
+  display: flex;
+  overflow: auto hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  flex: 1;
+  min-height: clamp(500px, 43vw, 900px);
+  overscroll-behavior-x: contain;
+}
+.filmstrip::-webkit-scrollbar {
+  display: none;
+}
+.spread {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  flex: none;
+  width: 100%;
+  display: flex;
+  gap: 3px;
+}
+.spread .magnify {
+  position: relative;
+  flex: 1;
+  cursor: zoom-in;
+  overflow: hidden;
+  background: var(--wash);
+}
+.magnify img {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  object-position: 50% 36%;
+  width: 100%;
+  height: 100%;
+  animation: expose 0.85s var(--ease) both;
+  transition: transform 1.2s var(--ease);
+}
+.magnify:hover img {
+  transform: scale(1.035);
+}
+.magnify svg {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  color: #fffdf5;
+  background: #13130d40;
+  border: 1px solid #ffffff80;
+  padding: 11px;
+  border-radius: 50%;
+  stroke-width: 1.5;
+  width: 39px;
+  height: 39px;
+  backdrop-filter: blur(8px);
+  transition: background 0.3s;
+}
+.magnify:hover svg {
+  background: #15161299;
+}
+.film-meta,
+.originals,
+.film-nav,
+.origin a,
+.tone-row,
+.asking {
+  display: flex;
+  align-items: center;
+}
+.film-meta {
+  justify-content: space-between;
+  padding: 0 1.3vw 0 2.2vw;
+  min-height: 54px;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  background: var(--wash);
+}
+.originals {
+  gap: 9px;
+  padding: 10px 0;
+  font-weight: 600;
+}
+.originals svg {
+  font-size: 17px;
+  stroke-width: 1.45;
+}
+.originals:hover {
+  color: var(--signal);
+}
+.film-nav {
+  gap: 9px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+}
+.film-nav .icon {
+  font-size: 18px;
+}
+.film-nav .icon:hover {
+  background: var(--paper);
+}
+.lightbox img {
+  animation: fade-in 0.3s both;
+}
+
+/* Purchase panel */
+.purchase {
+  min-width: 0;
+  padding: clamp(26px, 2.5vw, 56px) clamp(32px, 3.5vw, 86px);
+  align-self: center;
+  animation: rise 0.72s var(--ease) both;
+}
+.origin a {
+  gap: 12px;
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+.origin a svg {
+  font-size: 17px;
+  transition: transform 0.25s;
+}
+.origin a:hover svg {
+  transform: translateX(-5px);
+}
+.origin .save {
+  border: 1px solid var(--line);
+}
+.origin .save svg {
+  stroke-width: 1.35;
+}
+.purchase h1 {
+  font: 400 clamp(43px, 4.1vw, 84px)/0.98 var(--serif);
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+  margin: clamp(15px, 1.65vw, 36px) 0 14px;
+  overflow-wrap: anywhere;
+}
+.purchase h1 em {
+  font-weight: 340;
+}
+.asking {
+  gap: 15px;
+  margin-bottom: clamp(22px, 2vw, 36px);
+}
+.asking .price {
+  font-weight: 600;
+  font-size: 17px;
+}
+.asking .price s {
+  margin-left: 9px;
+  font-size: 14px;
+}
+.asking > span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  padding: 4px 9px;
+  color: #82462d;
+  background: #eee0d5;
+}
+.purchase h4,
+.tone-row h4 {
+  font:
+    650 13px/1.4 "Manrope Variable",
+    sans-serif;
+  letter-spacing: 0.01em;
+  margin: 0;
+}
+.tone-row {
+  padding: 19px 3px 19px 0;
+  border-top: 1px solid var(--line);
+  justify-content: space-between;
+  gap: 12px;
+}
+.tone-row h4 span {
+  margin-left: 10px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.tone-row .swatches button {
+  width: 24px;
+  height: 24px;
+  border: 1px solid #0002;
+}
+.purchase h4.between {
+  margin: 3px 0 12px;
+}
+.purchase h4 small {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.purchase .sizes {
+  gap: 6px;
+}
+.purchase .sizes button {
+  font-size: 13px;
+  font-weight: 600;
+  padding: 12px;
+}
+.purchase .buy {
+  margin: 20px 0 24px;
+  flex-wrap: nowrap;
+  gap: 10px;
+}
+.purchase .buy .action {
+  justify-content: center;
+  gap: 15px;
+  padding: 0 10px;
+  min-height: 52px;
+}
+.purchase .buy .action:disabled {
+  opacity: 1;
+  background: #393b31;
+  color: #faf8ef;
+}
+.dark .purchase .buy .action:disabled {
+  background: #d4cfbd;
+  color: #26251e;
+}
+.purchase .buy .action:enabled {
+  background: #283a2c;
+  color: #fff;
+}
+.purchase .buy .action:enabled:hover {
+  background: #151a15;
+}
+.purchase .stepper {
+  min-width: 0;
+  font-size: 14px;
+}
+.notes {
+  border-bottom: 1px solid var(--line);
+}
+.notes > button {
+  border-top: 1px solid var(--line);
+  width: 100%;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 16px 1px;
+  text-align: left;
+}
+.notes svg {
+  font-size: 16px;
+  transition: transform 0.45s var(--ease);
+}
+.notes button:hover svg {
+  transform: rotate(90deg);
+}
+.product-copy {
+  font-size: 14px;
+  line-height: 1.75;
+}
+.product-copy .hit {
+  font: 400 24px var(--serif);
+  padding-top: 0;
+}
+.product-copy .hit img {
+  width: 100px;
+}
+.product-copy p {
+  white-space: pre-line;
+  margin: 22px 0;
+}
+.product-copy p + p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.pairings {
+  padding-block: clamp(40px, 5vw, 84px);
+}
+
+/* Store cards */
+.in-field .piece-img img {
+  mix-blend-mode: normal;
+  object-position: center;
+}
+.piece.in-field > .save {
+  color: #fffdf8;
+  background: #17150f40;
+  backdrop-filter: blur(12px);
+  border: 1px solid #fff5;
+  width: 35px;
+  height: 35px;
+  right: 13px;
+  top: 13px;
+  font-size: 17px;
+}
+.piece.in-field > .save[aria-pressed="true"],
+.piece.in-field > .save:hover {
+  color: #622b1d;
+  background: #fff9ee;
+}
+.in-field .flag {
+  background: #faf8efd9;
+  color: #28251d;
+  padding: 6px 10px;
+  font-size: 9px;
+  letter-spacing: 0.15em;
+}
+.in-field .piece-text h3 {
+  font-weight: 570;
+}
+.in-field .piece-text .price {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+.in-field .peek {
+  background: #fffdf3ef;
+}
+.footnote {
+  background: #212820;
+  color: #faf7ec;
+}
+.foot-wrap {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 30px;
+  padding-block: 54px 24px;
+}
+.foot-head {
+  align-self: start;
+}
+.foot-head .wordmark {
+  font-size: clamp(32px, 4vw, 82px);
+  width: fit-content;
+}
+.season-link {
+  font: italic 360 24px var(--serif);
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  margin-top: 12px;
+  color: #e7d7b2;
+}
+.season-link svg {
+  font-size: 16px;
+}
+.footnote nav {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  font-size: 13px;
+}
+.footnote nav a {
+  width: fit-content;
+}
+.footnote h3 {
+  margin-bottom: 9px;
+  color: #c9c2ae;
+}
+.footnote a:hover {
+  color: var(--sand);
+}
+.footnote .icon {
+  border: 1px solid #ffffff6b;
+}
+.footnote .icon:hover {
+  color: #252820;
+  background: #eee9db;
+}
+.foot-base {
+  grid-column: 1/-1;
+  border-top: 1px solid #ffffff3a;
+  padding-top: 18px;
+  color: #dbdad3;
+  font-size: 12px;
+}
+.foot-base a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+@media (max-width: 1079px) {
+  .product-story {
+    grid-template-columns: minmax(0, 1.2fr) minmax(375px, 1fr);
+  }
+  .purchase {
+    padding: 22px 27px;
+  }
+}
+@media (max-width: 780px) {
+  .product-story {
+    display: block;
+  }
+  .filmstrip {
+    min-height: 0;
+    flex: none;
+    height: min(120vw, 62svh);
+    max-height: 690px;
+  }
+  .film-meta {
+    padding: 0 12px 0 20px;
+    min-height: 47px;
+  }
+  .film-nav {
+    gap: 2px;
+  }
+  .purchase {
+    padding: 22px 6vw 38px;
+  }
+  .purchase h1 {
+    font-size: clamp(39px, 8.3vw, 56px);
+  }
+  .purchase .stepper button {
+    width: 32px;
+  }
+  .foot-wrap {
+    grid-template-columns: 1fr 1fr;
+    gap: 30px 16px;
+    padding-block: 36px 20px;
+  }
+  .foot-head {
+    grid-column: 1/-1;
+  }
+  .footnote .icon {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .foot-head .wordmark {
+    font-size: 32px;
+  }
+  .season-link {
+    font-size: 20px;
+    margin-top: 4px;
+  }
+  .foot-head {
+    grid-row: 1;
+  }
+  .piece.in-field > .save {
+    width: 31px;
+    height: 31px;
+    top: 8px;
+    right: 8px;
+    font-size: 15px;
+  }
+  .in-field .flag {
+    top: 9px;
+    left: 9px;
+  }
+  .in-field .peek {
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+  }
+}
+@media (max-width: 365px) {
+  .purchase {
+    padding-inline: 16px;
+  }
+  .purchase .buy .action {
+    font-size: 13px;
+  }
+  .purchase .stepper {
+    gap: 0;
+  }
+  .purchase h1 {
+    font-size: 36px;
+  }
+}

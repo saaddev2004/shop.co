@@ -1,4 +1,4 @@
-import { photo, units, newest, searchMatch, coverColor } from "./looks";
+import { campaign, studioPhotos, photo, units, newest, searchMatch, coverColor } from "./looks";
 const item = {
   image: "navy.webp",
   name: "Waffle   Tee",
@@ -33,13 +33,18 @@ test("featured arrivals come first without mutating the catalog", () => {
   const output = newest(items);
   expect(output).toEqual([items[1], items[2], items[0]]);
 });
-test("reverts to the catalog cover if the alternate angle is removed", () => {
+test("campaign photos stay tied to the original cover and correct colour", () => {
   const image =
     "https://res.cloudinary.com/dbaaobpx/image/upload/v1784421901/shopco_products/eytfux2hpe2nxg8pe9zg.webp";
-  const angle =
-    "https://res.cloudinary.com/dbaaobpx/image/upload/v1784421913/shopco_products/lg5byibmr7zrysrxcdbq.webp";
-  const piece = { image, colors: ["black"], allImages: [{ color: "black", url: angle }] };
-  expect(photo(piece)).toBe(angle);
-  expect(photo({ ...piece, allImages: [] })).toBe(image);
-  expect(photo({ ...piece, image: "replacement.jpg" })).toBe("replacement.jpg");
+  const piece = {
+    image,
+    colors: ["#020204", "white"],
+    allImages: [{ color: "white", url: "white.jpg" }],
+  };
+  expect(photo(piece)).toBe("/field/0.webp");
+  expect(campaign(piece).photos[1]).toBe("/field/0-alt.webp");
+  expect(studioPhotos(piece)).toEqual([image]);
+  expect(campaign(piece, "white")).toBeNull();
+  expect(photo(piece, "white")).toBe("white.jpg");
+  expect(photo({ ...piece, image: "new.jpg" })).toBe("new.jpg");
 });

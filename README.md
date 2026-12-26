@@ -10,17 +10,21 @@ A full-stack clothing store with a React storefront and an admin dashboard. Shop
 | --- | --- |
 | ![Storefront](docs/loomform/storefront.webp) | ![Admin dashboard with sample orders](docs/loomform/admin.webp) |
 
+| [New arrivals](docs/loomform/arrivals.webp) | [Product detail](docs/loomform/jacket.webp) |
+| --- | --- |
+| ![New arrivals](docs/loomform/arrivals.webp) | ![Suede varsity jacket](docs/loomform/jacket.webp) |
+
 | Home | Shop | Product | Admin |
 | --- | --- | --- | --- |
 | ![Mobile home](docs/loomform/mobile.webp) | ![Collection](docs/loomform/mobile-shop.webp) | ![Product](docs/loomform/mobile-product.webp) | ![Mobile admin in dark mode](docs/loomform/mobile-admin.webp) |
 
-[Quick add](docs/loomform/quick.webp) · [Bag drawer](docs/loomform/bag.webp) · [Dashboard in dark mode](docs/loomform/dark.webp) · [Inventory grid](docs/loomform/inventory.webp)
+[Full product page](docs/loomform/product-full.webp) · [Mobile arrivals](docs/loomform/mobile-arrivals.webp) · [Quick add](docs/loomform/quick.webp) · [Bag drawer](docs/loomform/bag.webp) · [Dashboard in dark mode](docs/loomform/dark.webp) · [Inventory grid](docs/loomform/inventory.webp)
 
 These screenshots show a local production build with sample accounts and orders.
 
 Explore the campaign with the arrows or swipe through it on touch screens. Search across the collection, change the grid density and use the plus button to choose a color, size and quantity without leaving the page. The bag drawer supports quantity changes and links to checkout. Signed-in shoppers can follow fulfilment in their order history.
 
-The [campaign artwork](frontend/public/atelier) is AI-generated. Product cards, detail pages and the inventory use original catalog photography. The [photo selection](frontend/src/data/looks.js) highlights alternate studio angles on the 13 existing pieces when both the original cover and matching gallery photo are still present. New products and replacement covers use their uploaded photography.
+The [campaign](frontend/public/atelier) and [28 styled images](frontend/public/field) are AI-generated. Product pages show paired views on wide screens and swipeable photos on mobile. Use **View original photos** to check the garment's exact color, print and other details. Original uploads remain in the product editor. The [image map](frontend/src/data/looks.js) pairs each existing cover URL and color with its styled images. New products, new covers and other colors use their own uploaded photography.
 
 The account and order history pages use the API. Customers with only an old browser-based account need to register with the API.
 
