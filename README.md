@@ -2,7 +2,7 @@
 
 A full-stack clothing store with a React storefront and an admin dashboard. Shoppers can choose a size and color, manage their cart, and check out as guests. Store managers can update stock by color, publish products, and track orders.
 
-[Local setup](#local-setup) · [Manual checks](#manual-checks) · [Admin workspace](#admin-workspace)
+[Live store](https://loomform.vercel.app/) · [Local setup](#local-setup) · [Manual checks](#manual-checks) · [Admin workspace](#admin-workspace)
 
 ## Highland Reverie · V2
 
@@ -66,8 +66,8 @@ Use Git, Node.js 18 or later, npm, and a local MongoDB server or MongoDB Atlas d
 ### 1. Clone and install
 
 ```bash
-git clone --branch redesign/loomform-v2 https://github.com/saaddev2004/shop.co.git
-cd shop.co
+git clone https://github.com/saaddev2004/loomform.git
+cd loomform
 npm --prefix backend install
 npm --prefix frontend install
 ```
@@ -137,4 +137,4 @@ Use a local test database for these checks.
 
 The [backend package](backend/package.json) declares the ISC license.
 
-Built by [Muhammad Saad](https://github.com/saaddev2004) · [View repository](https://github.com/saaddev2004/shop.co)
+Built by [Muhammad Saad](https://github.com/saaddev2004) · [View repository](https://github.com/saaddev2004/loomform)
