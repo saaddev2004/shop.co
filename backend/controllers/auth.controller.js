@@ -65,12 +65,11 @@ const loginUser = async (req, res) => {
 
     // 2. Find user in database. 
     // Note: We use .select("+password") because in Step 2.1 we set select: false for password
-    const user = await User.findOne({ email }).select("+password");
+    const user = await User.findOne({ email }).select("+password +sessionVersion");
 
     // 3. Check if user exists AND if the password matches (Using Step 2.3 function)
     if (user && (await user.comparePassword(password))) {
-      // 4. Generate token (Step 3.1)
-      generateToken(res, user._id, user.role);
+      generateToken(res, user._id, user.role, user.sessionVersion);
 
       // 5. Send success response
       res.status(200).json({

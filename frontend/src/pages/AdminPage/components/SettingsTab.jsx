@@ -1,7 +1,10 @@
 import { useState } from "react";
+import { FiShield, FiShoppingBag } from "react-icons/fi";
 import { useSettings } from "../../../Context/SettingsContext";
+import AccountSettings from "./AccountSettings";
 export default function SettingsTab({ setSuccess, setSuccessMsg }) {
   const { settings, updateSettings } = useSettings();
+  const [account, showAccount] = useState(false);
   const [error, warn] = useState(""),
     [pending, busy] = useState(false);
   async function save(e) {
@@ -23,11 +26,19 @@ export default function SettingsTab({ setSuccess, setSuccessMsg }) {
   }
   return (
     <>
-      <div className="studio-title">
+      <div className="studio-title settings-title">
         <h1>Settings</h1>
+        <div className="settings-switch" role="group" aria-label="Settings section">
+          <button aria-pressed={!account} onClick={() => showAccount(false)}>
+            <FiShoppingBag /> Store
+          </button>
+          <button aria-pressed={account} onClick={() => showAccount(true)}>
+            <FiShield /> Account &amp; Security
+          </button>
+        </div>
       </div>
       <div className="studio-pair">
-        <form className="panel preferences" onSubmit={save} key={JSON.stringify(settings)}>
+        <form hidden={account} className="panel preferences" onSubmit={save} key={JSON.stringify(settings)}>
           <h2>Store preferences</h2>
           {Object.entries({
             storeName: "Store name",
@@ -54,6 +65,7 @@ export default function SettingsTab({ setSuccess, setSuccessMsg }) {
             {pending ? "Saving…" : "Save changes"}
           </button>
         </form>
+        {account && <AccountSettings />}
         <div className="panel spotlight">
           <span className="eyebrow">Brand</span>
           <h2>{settings.storeName}</h2>

@@ -54,6 +54,22 @@ export const AuthProvider = ({ children }) => {
     }
   };
 
+  const updateAdminAccount = async (changes) => {
+    try {
+      const { data } = await api.put("/auth/account", changes);
+      if (data?.success && data.user?.role === "admin") {
+        setUser(data.user);
+        return { success: true };
+      }
+    } catch (error) {
+      if (error.response?.status === 401) setUser(null);
+      if (error.response?.data?.message) {
+        return { success: false, message: error.response.data.message };
+      }
+    }
+    return { success: false, message: "Could not save your account. Check your connection and try again." };
+  };
+
   const logout = async () => {
     try {
       await api.post("/auth/logout");
@@ -75,6 +91,7 @@ export const AuthProvider = ({ children }) => {
         isAdminAuthenticated,
         login,
         register,
+        updateAdminAccount,
         logout,
       }}
     >

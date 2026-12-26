@@ -118,6 +118,12 @@ node seedAdmin.js
 
 If the local catalog is empty, sign in as the administrator and add a test product with two colors and different stock quantities.
 
+### Admin account changes
+
+Open **Settings → Account & Security** to edit your own admin name, sign-in email or password. Enter your current password to save. Leave both new password fields blank to keep the existing password. New passwords require at least 15 characters and can use up to 72 UTF-8 bytes. Changing your email or password signs out other sessions.
+
+The seed script is for setup. Use the account form to update an existing login. To run the account integration tests, start a local MongoDB instance and run `node --test test/account.test.js` from `backend`. The suite creates and removes its own test database on localhost.
+
 ## Manual checks
 
 Use a local test database for these checks.

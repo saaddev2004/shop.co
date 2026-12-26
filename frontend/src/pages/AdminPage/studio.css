@@ -1318,3 +1318,134 @@
       visibility 0s 0.35s;
   }
 }
+
+/* Settings */
+.settings-title,
+.settings-switch,
+.settings-switch button,
+.account-save,
+.account-save [role="status"] {
+  display: flex;
+  align-items: center;
+}
+.settings-title,
+.account-save {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.settings-title {
+  justify-content: space-between;
+}
+.settings-switch {
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  border-radius: 12px;
+}
+.settings-switch button {
+  gap: 7px;
+  padding: 0 14px;
+  min-height: 39px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  border-radius: 8px;
+  transition: background-color 180ms var(--ease), color 180ms var(--ease);
+}
+.settings-switch button:hover {
+  color: var(--fg);
+}
+.settings-switch button[aria-pressed="true"] {
+  background: var(--pine);
+  color: white;
+}
+.dark .settings-switch button[aria-pressed="true"] {
+  background: #e9d8b6;
+  color: #29231b;
+}
+.settings-switch svg {
+  font-size: 16px;
+}
+.account-settings fieldset {
+  min-width: 0;
+  display: grid;
+  gap: 22px;
+}
+.account-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  gap: 16px;
+}
+.account-fields > * {
+  min-width: 0;
+}
+.account-change,
+.account-confirm {
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.account-change h3 {
+  font-weight: 650;
+  font-size: 15px;
+}
+.account-change h3 span {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 500;
+}
+.account-change .account-fields {
+  margin-top: 16px;
+}
+.account-settings small {
+  line-height: 1.55;
+  margin-top: 6px;
+}
+.account-password {
+  position: relative;
+}
+.account-password input {
+  padding-right: 48px;
+}
+.account-password .icon {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  width: 42px;
+  height: 42px;
+  color: var(--muted);
+  font-size: 17px;
+}
+.account-settings [role="alert"]:empty {
+  display: none;
+}
+.panel.account-settings [role="alert"]:not(:empty) {
+  color: #a44023;
+}
+.dark .panel.account-settings [role="alert"]:not(:empty) {
+  color: #ffa78c;
+}
+.account-save [role="status"] {
+  gap: 6px;
+  font-size: 13px;
+  color: var(--pine);
+}
+.dark .account-save [role="status"] {
+  color: #e9d8b6;
+}
+@media (max-width: 540px) {
+  .settings-switch,
+  .account-save .action {
+    width: 100%;
+  }
+  .settings-switch button {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .account-settings input {
+    font-size: 16px;
+  }
+}

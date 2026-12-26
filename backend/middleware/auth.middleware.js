@@ -1,25 +1,23 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/User.model");
 
-// Protect routes - Verify JWT token
-const protect = async (req, res, next) => {
-  let token;
-
-  if (req.cookies.token) {
-    try {
-      token = req.cookies.token;
-      
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      req.user = await User.findById(decoded.id).select("-password");
-      
-      next();
-    } catch (error) {
-      console.error("Token verification failed:", error.message);
-      res.status(401).json({ message: "Not authorized, token failed" });
-    }
-  } else {
-    res.status(401).json({ message: "Not authorized, no token" });
+async function sessionUser(token) {
+  if (!token) return null;
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch {
+    return null;
   }
+  const user = await User.findById(decoded.id).select("+sessionVersion");
+  if (!user || (decoded.sessionVersion ?? 0) !== (user.sessionVersion ?? 0)) return null;
+  return user;
+}
+
+const protect = async (req, res, next) => {
+  req.user = await sessionUser(req.cookies.token);
+  if (!req.user) return res.status(401).json({ message: "Please sign in again." });
+  next();
 };
 
-module.exports = { protect };
+module.exports = { protect, sessionUser };

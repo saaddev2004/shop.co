@@ -25,6 +25,9 @@ const userSchema = new mongoose.Schema(
       select: false,
     },
 
+    // Existing accounts and previously issued cookies start at version zero.
+    sessionVersion: { type: Number, default: 0, select: false },
+
     // Only "user" or "admin" allowed
     role: {
       type: String,
@@ -37,7 +40,7 @@ const userSchema = new mongoose.Schema(
     city:    { type: String, default: "" },
     avatar:  { type: String, default: "" },
   },
-  { timestamps: true } // auto adds createdAt & updatedAt
+  { timestamps: true, optimisticConcurrency: true }
 );
 
 // Hash password before saving — only if it was modified

@@ -1,7 +1,5 @@
 const Order = require("../models/Order.model");
-const jwt = require("jsonwebtoken");
 const mongoose = require("mongoose");
-const User = require("../models/User.model");
 
 const formatOrder = (order) => {
   const obj = order.toObject ? order.toObject() : order;
@@ -16,18 +14,6 @@ const formatOrder = (order) => {
 // @access  Private (User) or Guest
 const placeOrder = async (req, res) => {
   try {
-    // Optionally identify the user if they are logged in (cookie present)
-    let userId = null;
-    if (req.cookies && req.cookies.token) {
-      try {
-        const decoded = jwt.verify(req.cookies.token, process.env.JWT_SECRET);
-        const user = await User.findById(decoded.id).select("_id");
-        if (user) userId = user._id;
-      } catch (e) {
-        // Invalid token — treat as guest
-      }
-    }
-
     const {
       customer,
       email,
@@ -56,7 +42,7 @@ const placeOrder = async (req, res) => {
     });
 
     const order = new Order({
-      user: userId,
+      user: req.user?._id ?? null,
       customer,
       email,
       phone,
