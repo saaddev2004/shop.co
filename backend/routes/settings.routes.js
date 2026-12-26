@@ -9,7 +9,7 @@ const Settings = require("../models/Settings.model");
 router.get("/store", async (_req, res) => {
   try {
     const fields = "storeName currency deliveryFee discountPercent -_id";
-    const store = await Settings.findOne({}).select(fields).lean();
+    const store = await Settings.findOne({}).select(fields);
     res.json(store || {});
   } catch {
     res.status(500).json({ message: "Store preferences unavailable" });

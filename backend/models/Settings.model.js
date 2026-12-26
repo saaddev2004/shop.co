@@ -21,6 +21,15 @@ const settingsSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: {
+      transform(_doc, store) {
+        // Show the current brand for legacy defaults without rewriting saved settings.
+        if (typeof store.storeName === "string" && /^shop[. ]?co$/i.test(store.storeName.trim())) {
+          store.storeName = "LOOMFORM";
+        }
+        return store;
+      },
+    },
   },
 );
 
